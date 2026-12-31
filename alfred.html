@@ -84,18 +84,6 @@ body.menu .dials{display:grid}
 @media(max-height:700px){.hi p{font-size:15px}#next button:nth-child(2){display:none}.hi h2{font-size:28px}}
 </style>
 <div id="land" aria-hidden="true"><i class="dawn"></i><i class="day"></i><i class="night"></i><i class="shade"></i></div>
-<style>
-#perso{position:fixed;inset:0;z-index:-1;background:#040a1c;overflow:hidden;display:none}
-.perso #perso{display:block}.perso #land{display:none}
-#perso video{position:absolute;left:0;top:7vh;width:100%;height:100%;object-fit:cover;object-position:50% 0;-webkit-mask:linear-gradient(#0000,#000 9%,#000 78%,#0000 99%);mask:linear-gradient(#0000,#000 9%,#000 78%,#0000 99%)}
-#aura{position:absolute;left:50%;top:7vh;width:120vh;height:120vh;transform:translate(-50%,-37vh);background:radial-gradient(circle,#0000 13%,var(--hot) 21%,#0000 34%);mix-blend-mode:screen;opacity:0}
-.perso .hi h2{font-size:26px}.perso .hi p{display:inline;font-size:15px;color:#cfe0f5}.perso #met{min-height:0;font-size:15px;margin-left:8px;text-decoration:underline;text-underline-offset:3px}
-.perso #app::after{content:"";position:fixed;inset:auto 0 0;height:36vh;background:linear-gradient(#0000,#040a1ce6 70%);z-index:-1;pointer-events:none}
-body.perso.qz #perso video{top:0;height:76vh;object-fit:contain;-webkit-mask:radial-gradient(ellipse 60% 40% at 50% 22%,#000 55%,#0000);mask:radial-gradient(ellipse 60% 40% at 50% 22%,#000 55%,#0000)}
-body.perso.qz #aura{top:0}body.perso.qz::before{content:none}body.perso.qz #qz{background:linear-gradient(#07142a00 22vh,#07142af2 29vh,#07142a 34vh)}body.perso.qz #orb{height:32vh}
-@media(min-width:900px){#perso video{object-fit:contain;-webkit-mask:radial-gradient(ellipse 27vh 60vh at 50% 42%,#000 60%,#0000);mask:radial-gradient(ellipse 27vh 60vh at 50% 42%,#000 60%,#0000)}.perso .stage{grid-template-columns:200px minmax(0,1fr) 200px}}
-</style>
-<div id="perso" aria-hidden="true"><video id="pv" muted loop playsinline autoplay preload="auto"><source src="alfred-attend.mp4" type="video/mp4"><source id="pvS" src="https://elevenlabsusercontent.com/database/workspace/0663bec75ca44a6aa117fb9b7b331549/content_generation/eQ4QUHWkKfa7wDDNoa9Y/gQmqXXJxVDZCk40jT5qb/preview_content.mp4?Expires=1798808400&amp;KeyName=assets-cdn-key-1&amp;Signature=pReQIm-y25YEGON5ZwxWivYaDug=" type="video/mp4"></video><div id="aura"></div></div>
 <div id="app">
  <header class="top"><button id="menuBtn" aria-label="Menu"><i></i><i></i><i></i></button><span class="gap"></span><h1>ALFRED</h1><span id="sonSlot"><button id="son" aria-label="Écouter Alfred"><svg viewBox="0 0 24 24"><path d="M4 9.500v5h3.500L12 18.500v-13L7.500 9.500zM15.500 9a4 4 0 0 1 0 6M18 6.500a8 8 0 0 1 0 11"/></svg></button></span><button id="setBtn" aria-label="Réglages">A</button></header>
  <main class="stage">
@@ -193,6 +181,8 @@ body.qz #orb{position:fixed;z-index:8;top:env(safe-area-inset-top);left:0;right:
 <div id="toast" role="status" hidden><span></span><button>Annuler</button></div>
 
 <script src="profils.js"></script>
+<script src="visage-donnees.js"></script>
+<script src="visage.js"></script>
 <script>
 {
 const $=i=>document.getElementById(i);
@@ -385,6 +375,7 @@ async function navigateur(text,no,male){
 }
 async function speak(text){
   const no=++speakNo;text=String(text||'').trim();if(text)dernier=text;
+  humeur=sens(text||'');if(humeur==='clin')mine('clin',900);
   if(cfg.muet||!text){texte(true);setMode('idle');return}
   setMode('speak');sonIcone();let ok=false,code='';
   if(SYS()){
@@ -522,7 +513,7 @@ function occ(e,d){
 /* prochaine date, à partir de dans n jours */
 function prochaine(e,n=0){if(!okRep(e.repete))return e.date>=iso(plus(n))?e.date:null;for(let i=n;i<n+1500;i++){const d=iso(plus(i));if(occ(e,d))return d}return e.date>=iso(plus(n))?e.date:null}
 /* une tâche répétée passe à sa prochaine date ; ancre garde le jour d’origine */
-function cocher(c,id,fait){
+function cocher(c,id,fait){if(fait!==false)mine('joie');
   const v=S[c].get(id);if(!v)return;
   if(c==='taches'&&fait&&okRep(v.repete)&&v.date){
     const base={...v,date:v.ancre||v.date};let n=1;while(iso(plus(n))<=v.date&&n<1500)n++;
@@ -780,7 +771,7 @@ const V={
   const G=[['En retard',retard,'late'],['Aujourd’hui',i=>!i.fait&&i.date===h],['Sans date',i=>!i.fait&&!i.date],['À venir',i=>!i.fait&&i.date>h],['Fait',i=>i.fait]];
   return (L.length?G.map(([n,f,c])=>{const M=L.filter(f);return M.length?`<h3 class="${c||''}">${n}</h3><ul>${M.map(li).join('')}</ul>`:''}).join('')+(L.some(i=>i.fait)?'<div class="acts"><button class="soft" id="tVide">Retirer les tâches faites</button></div>':''):'<p class="void">Démarches, ménage, affaires d’école : confiez-les à Alfred.</p>')+`<h3 id="tForm">${ed?'Modifier cette tâche':'Ajouter avec une échéance'}</h3><div class="set">${inDr('t_texte','text','Quoi')}<div class="plan">${inDr('t_date','date','Jour')}${inDr('t_heure','time','Heure')}</div><div class="plan">${selDr('t_qui','Pour qui',QUIS)}${selDr('t_repete','Répétition',REPS)}</div><button class="solid" id="tAdd">${ed?'Enregistrer':'Ajouter la tâche'}</button>${ed?'<button class="soft" id="tNo">Annuler la modification</button>':''}</div>`},
  memoire:()=>{const L=all('memoire');return L.length?'<ul>'+L.map(i=>`<li><span class="t">${esc(i.texte)}</span>${x('memoire',i.id)}</li>`).join('')+'</ul>':'<p class="void">Alfred retiendra ici les goûts, allergies et habitudes de chacun.</p>'},
- set:()=>`<div class="set"><div class="qui">${Object.keys(QUI).map(q=>`<button data-dev="${esc(QUI[q])}" aria-pressed="${lect()===q&&!!cfg.nom}">${esc(QUI[q])}</button>`).join('')}</div><div class="acts" style="margin:0">${[...Object.keys(QUI),'foyer'].map(q=>`<button class="soft" data-ent="${q}">${pret(q)?'Revoir':S.profils.has(q)?'Reprendre':'Faire'} le profil ${q==='foyer'?'de la maison':': '+esc(QUI[q])}</button>`).join('')}</div><label class="ck"><input type="checkbox" id="sPer" ${cfg.perso!==false?'checked':''}>Afficher le majordome</label><label class="ck"><input type="checkbox" id="sTxt" ${cfg.texte?'checked':''}>Afficher le texte pendant qu’on se parle</label><label>Budget courses par semaine, en euros<input id="sBud" type="number" inputmode="decimal" min="0" value="${esc(S.reglages.get('budget')?.montant??'')}"></label><label>Voix<select id="sVoix">${[['eleven','Alfred, voix ElevenLabs'],['sys','Homme, voix du téléphone'],...hommes().map(v=>['sys:'+v.voiceURI,'Homme, '+nomV(v)])].map(([v,l])=>`<option value="${esc(v)}" ${cfg.voix===v?'selected':''}>${l}</option>`).join('')}</select></label><label>Débit<select id="sRate">${[[.85,'Posé'],[1,'Naturel'],[1.15,'Vif']].map(([v,l])=>`<option value="${v}" ${+cfg.rate===v?'selected':''}>${l}</option>`).join('')}</select></label><label>Rappel vocal avant un rendez-vous<select id="sRap">${[[0,'Aucun rappel'],[5,'5 minutes avant'],[15,'15 minutes avant'],[30,'30 minutes avant'],[60,'1 heure avant']].map(([v,l])=>`<option value="${v}" ${+cfg.rappel===v?'selected':''}>${l}</option>`).join('')}</select></label><p style="color:var(--dim);font-size:14px">Alfred ne peut rappeler que lorsque sa page est ouverte à l’écran.</p><label class="ck"><input type="checkbox" id="sVeille" ${cfg.veille?'checked':''}>Écoute permanente</label><label class="ck"><input type="checkbox" id="sToutes" ${cfg.toutes?'checked':''}>Répondre à toute voix, sans dire « Alfred »</label><p style="color:var(--dim);font-size:14px">Pendant l’écoute, le son est traité par le service vocal du navigateur (Apple ou Google). Touchez le micro pour couper.</p><label class="ck"><input type="checkbox" id="sLibre" ${cfg.libre?'checked':''}>Me réécouter après chaque réponse</label><label class="ck"><input type="checkbox" id="sMuet" ${cfg.muet?'checked':''}>Mode silencieux</label><div class="acts"><button class="soft" id="sCles">Clés et sauvegarde</button><button class="solid" id="sTest">Essayer la voix</button><button class="soft" id="sOubli">Effacer la conversation</button></div></div>`
+ set:()=>`<div class="set"><div class="qui">${Object.keys(QUI).map(q=>`<button data-dev="${esc(QUI[q])}" aria-pressed="${lect()===q&&!!cfg.nom}">${esc(QUI[q])}</button>`).join('')}</div><div class="acts" style="margin:0">${[...Object.keys(QUI),'foyer'].map(q=>`<button class="soft" data-ent="${q}">${pret(q)?'Revoir':S.profils.has(q)?'Reprendre':'Faire'} le profil ${q==='foyer'?'de la maison':': '+esc(QUI[q])}</button>`).join('')}</div><label class="ck"><input type="checkbox" id="sPer" ${cfg.perso!==false?'checked':''}>Afficher le visage d’Alfred</label><label class="ck"><input type="checkbox" id="sTxt" ${cfg.texte?'checked':''}>Afficher le texte pendant qu’on se parle</label><label>Budget courses par semaine, en euros<input id="sBud" type="number" inputmode="decimal" min="0" value="${esc(S.reglages.get('budget')?.montant??'')}"></label><label>Voix<select id="sVoix">${[['eleven','Alfred, voix ElevenLabs'],['sys','Homme, voix du téléphone'],...hommes().map(v=>['sys:'+v.voiceURI,'Homme, '+nomV(v)])].map(([v,l])=>`<option value="${esc(v)}" ${cfg.voix===v?'selected':''}>${l}</option>`).join('')}</select></label><label>Débit<select id="sRate">${[[.85,'Posé'],[1,'Naturel'],[1.15,'Vif']].map(([v,l])=>`<option value="${v}" ${+cfg.rate===v?'selected':''}>${l}</option>`).join('')}</select></label><label>Rappel vocal avant un rendez-vous<select id="sRap">${[[0,'Aucun rappel'],[5,'5 minutes avant'],[15,'15 minutes avant'],[30,'30 minutes avant'],[60,'1 heure avant']].map(([v,l])=>`<option value="${v}" ${+cfg.rappel===v?'selected':''}>${l}</option>`).join('')}</select></label><p style="color:var(--dim);font-size:14px">Alfred ne peut rappeler que lorsque sa page est ouverte à l’écran.</p><label class="ck"><input type="checkbox" id="sVeille" ${cfg.veille?'checked':''}>Écoute permanente</label><label class="ck"><input type="checkbox" id="sToutes" ${cfg.toutes?'checked':''}>Répondre à toute voix, sans dire « Alfred »</label><p style="color:var(--dim);font-size:14px">Pendant l’écoute, le son est traité par le service vocal du navigateur (Apple ou Google). Touchez le micro pour couper.</p><label class="ck"><input type="checkbox" id="sLibre" ${cfg.libre?'checked':''}>Me réécouter après chaque réponse</label><label class="ck"><input type="checkbox" id="sMuet" ${cfg.muet?'checked':''}>Mode silencieux</label><div class="acts"><button class="soft" id="sCles">Clés et sauvegarde</button><button class="solid" id="sTest">Essayer la voix</button><button class="soft" id="sOubli">Effacer la conversation</button></div></div>`
 };
 function paint(force){
   const h=new Date().getHours(),n=c=>sansFait(c).length,sl=h<10?'matin':h<14?'midi':h<17?'gouter':'soir',me=moi();
@@ -796,7 +787,7 @@ $('body').addEventListener('change',e=>{const t=e.target;
   if(t.id==='nT'||t.id==='nX'){const n=S.notes.get(nid);if(n)write('notes',nid,{...n,titre:$('nT').value,texte:$('nX').value,t:Date.now()})}
   else if(t.dataset.meal){const v=t.value.trim(),[date,moment,qui]=t.dataset.meal.split('_');setMeal(date,moment,qui,v)}
   else if(t.dataset.chk)cocher(t.dataset.chk,t.dataset.id,t.checked)
-  else if(panel==='set'){cfg.texte=$('sTxt').checked;cfg.perso=$('sPer').checked;perso();if(t.id==='sBud')write('reglages','budget',+t.value>0?{montant:+t.value}:null);if(cfg.voix!==$('sVoix').value){hush();setMode('idle');cfg.voix=$('sVoix').value;cfg.voixChoisie=true;vPrete=false;if(!VX[cfg.voix]&&!SYS())bouton()}cfg.rate=+$('sRate').value;cfg.rappel=+$('sRap').value;cfg.libre=$('sLibre').checked;cfg.toutes=$('sToutes').checked;if(cfg.veille!==$('sVeille').checked){cfg.veille=$('sVeille').checked;cfg.veille?veille(true):veilleStop()}cfg.muet=$('sMuet').checked;ls('cfg',cfg);accueil();if(cfg.muet)hush()}
+  else if(panel==='set'){cfg.texte=$('sTxt').checked;cfg.perso=$('sPer').checked;if(t.id==='sBud')write('reglages','budget',+t.value>0?{montant:+t.value}:null);if(cfg.voix!==$('sVoix').value){hush();setMode('idle');cfg.voix=$('sVoix').value;cfg.voixChoisie=true;vPrete=false;if(!VX[cfg.voix]&&!SYS())bouton()}cfg.rate=+$('sRate').value;cfg.rappel=+$('sRap').value;cfg.libre=$('sLibre').checked;cfg.toutes=$('sToutes').checked;if(cfg.veille!==$('sVeille').checked){cfg.veille=$('sVeille').checked;cfg.veille?veille(true):veilleStop()}cfg.muet=$('sMuet').checked;ls('cfg',cfg);accueil();if(cfg.muet)hush()}
 });
 $('body').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
   if(b.dataset.dev){hide();return devenir(b.dataset.dev)}
@@ -932,25 +923,34 @@ for(let i=0;i<N;i++){const y=1-2*(i+.5)/N,r=Math.sqrt(1-y*y),a=i*2.39996;P.push(
 const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
 let W=0,HH=0,amp=.04,spin=0,mix=0,last=0;
 const sz=new ResizeObserver(()=>{const d=Math.min(2,devicePixelRatio||1);W=cv.clientWidth;HH=cv.clientHeight;cv.width=W*d;cv.height=HH*d;g.setTransform(d,0,0,d,0,0);draw(last)});sz.observe(cv);
-/* personnage : la sphère revient si la vidéo ne se charge pas */
-const pv=$('pv');let pvKo=false;pv.muted=true;
-function perso(){const on=cfg.perso!==false&&!pvKo;document.body.classList.toggle('perso',on);if(on&&!still)pv.play().catch(()=>{});else pv.pause()}
-$('pvS').addEventListener('error',()=>{pvKo=true;perso()});pv.addEventListener('error',()=>{pvKo=true;perso()});
-const pvVu=()=>{if(pv.networkState===3&&!pvKo){pvKo=true;perso()}};pvVu();setTimeout(pvVu,2500);
-for(const e of['touchend','click'])addEventListener(e,()=>{if(pv.paused&&!still&&document.body.classList.contains('perso'))pv.play().catch(()=>{})},true);
-document.addEventListener('visibilitychange',()=>{if(!document.hidden)perso()});perso();
-function onde(t){
-  const h=AMB[teinte][1],c=[1,3,5].map(k=>parseInt(h.slice(k,k+2),16)),q=c.map((v,k)=>Math.round(v+([255,128,97][k]-v)*mix)).join(),n=41,l=Math.min(W*.8,420),y=HH-20;
-  $('aura').style.opacity=mode==='idle'?0:Math.min(.75,.1+amp*2.6);
-  if(mode==='idle'&&amp<.045)return;
-  for(let i=0;i<n;i++){const u=i/(n-1)*2-1,e=Math.exp(-u*u*3.2),v=mode==='think'?6+12*Math.max(0,Math.sin(t*5-i*.32)):3+amp*170*e*(.35+.65*Math.abs(Math.sin(i*1.7+t*9)));g.fillStyle=`rgba(${q},${.35+.6*e})`;g.beginPath();g.roundRect(W/2+u*l/2-1.5,y-v/2,3,v,1.5);g.fill()}}
+/* visage : lèvres sur les lettres, mines selon le moment et le sens de la phrase */
+const E={v:{},b:0,ti:0,tu:0,re:0,mine0:'',mine1:'',et:1};let clin=2,clinT=-9,vMine=['',0],humeur='',idleT=9;
+function mine(m,ms=1700){vMine=[m,Date.now()+ms]}
+function sens(t){const s=String(t).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-');return /desole|navre|courage|difficile|fatigu|triste|malheureus|pas-facile|je-comprends|inquiet|douleur|mal-a/.test(s)?'compas':/plaisant|blague|devinette|clin-d-oeil|entre-nous|secret-de-majordome/.test(s)?'clin':/bravo|felicit|super|merveill|formidable|excellent|parfait|ravi|joyeu|bonne-annee|anniversaire|plaisir|magnifique|c-est-fait/.test(s)?'joie':/\?/.test(t)?'attentif':''}
+function visage(t,dt){
+  const k=(a,b,x)=>a+(b-a)*Math.min(1,x*dt*60),parole=mode==='speak';
+  let V={};if(parole){const L=tts?.levres?.(),n=tts?.niveau?.()||0;if(L){const f=n?Math.min(1,.72+n*3.2):1;for(const x in L)V[x]=L[x]*f}
+    else{const o=Math.min(1,Math.max(0,(n||Math.max(0,amp-.1)*2.4)-.012)*7),w=tts?.forme?.()??Math.sin(t*3.7);V=w<-.35?{oh:o}:w>.45?{ee:o*.8}:{ah:o*.85}}
+    if(humeur==='joie'&&V.ah){V.rire=V.ah*.6;V.ah*=.4}}
+  for(const x of new Set([...Object.keys(E.v),...Object.keys(V)])){E.v[x]=k(E.v[x]||0,V[x]||0,.55);if(E.v[x]<.004)delete E.v[x]}
+  /* mine voulue, puis passage en douceur de l'une à l'autre */
+  if(mode==='idle'&&t>idleT){idleT=t+9+Math.random()*14;if(Math.random()<.6)mine(['joie','attentif'][Math.random()*2|0],1500)}
+  const but=Date.now()<vMine[1]?vMine[0]:{listen:'attentif',think:'pense',speak:humeur==='clin'?'joie':humeur}[mode]||'';
+  if(E.et>=1&&but!==E.mine1){E.mine0=E.mine1;E.mine1=but;E.et=0}if(E.et<1){E.p=Math.min(1,(E.et?E.p:0)+dt/.26);E.et=E.p>=1?1:Math.max(.001,E.p*E.p*(3-2*E.p))}
+  if(t>clin){clinT=t;clin=t+2+Math.random()*3.6}const c=(t-clinT)/.19;E.b=c<1&&E.mine1!=='clin'?Math.sin(Math.PI*Math.max(0,c)):0;
+  const o=1-Math.max(0,1-Object.values(E.v).reduce((s,x)=>s+x,0)),B={idle:[Math.sin(t*.5)*.008,Math.sin(t*.37)*3],listen:[-.045,2],think:[.032+Math.sin(t*.9)*.01,-6],speak:[Math.sin(t*1.3)*.016+o*.008,Math.sin(t*.8)*5+Math.sin(t*2.1)*2]}[mode]||[0,0];
+  E.ti=k(E.ti,B[0],.07);E.tu=k(E.tu,B[1],.07);E.re=Math.sin(t*1.5)*2+o*2;VISAGE.dessine(E)}
 function draw(ms){
   const dt=Math.min(.05,(ms-last)/1000);last=ms;const t=still?0:ms/1000;
   const goal={idle:.035,listen:.12+.05*Math.sin(t*5),think:.07,speak:tts?.niveau?.()?.04+tts.niveau():srcs.size&&ana?(ana.getByteTimeDomainData(niv),.04+Math.min(.22,niv.reduce((a,v)=>a+Math.abs(v-128),0)/256/128*1.6)):.1+.09*Math.abs(Math.sin(t*6.1)*Math.sin(t*2.3))}[mode];
   amp+=(goal-amp)*(mode==='speak'?.3:.09);mix+=((mode==='listen'?1:0)-mix)*.08;if(!still)spin+=dt*(mode==='think'?1.9:.22);
-  g.clearRect(0,0,W,HH);if(document.body.classList.contains('perso'))return onde(t);const cx=W/2,cy=HH/2,R=Math.max(30,Math.min(W*.4,HH*.41));
+  g.clearRect(0,0,W,HH);const cx=W/2,cy=HH/2,R=Math.max(30,Math.min(W*.4,HH*.41));
   const h_=AMB[teinte][1],ba=[1,3,5].map(k=>parseInt(h_.slice(k,k+2),16)),col=ba.map((v,k)=>Math.round(v+([255,128,97][k]-v)*mix)).join();
   const gl=g.createRadialGradient(cx,cy,0,cx,cy,R*1.5);gl.addColorStop(0,`rgba(${col},${.13+amp})`);gl.addColorStop(1,`rgba(${col},0)`);g.fillStyle=gl;g.fillRect(0,0,W,HH);
+  const face=window.VISAGE?.pret&&cfg.perso!==false;
+  if(face){visage(t,dt||.016);const D=R*2*(1+amp*.12);g.save();g.beginPath();g.arc(cx,cy,D/2,0,6.2832);g.clip();g.imageSmoothingQuality='high';g.drawImage(VISAGE.canvas,cx-D/2,cy-D/2,D,D);
+    const o=g.createRadialGradient(cx,cy,R*.78,cx,cy,R);o.addColorStop(0,`rgba(${col},0)`);o.addColorStop(1,`rgba(${col},${.16+amp*1.6})`);g.fillStyle=o;g.fillRect(cx-R*1.1,cy-R*1.1,R*2.2,R*2.2);g.restore()}
+  else{
   if(img.complete&&img.naturalWidth){const D=R*2*(1+amp*.5);g.save();g.beginPath();g.arc(cx,cy,D/2,0,6.2832);g.clip();g.translate(cx,cy);g.rotate(still?0:Math.sin(t*.13)*.5+(mode==='think'?spin*.12:0));g.globalAlpha=1-.45*mix;const z=D*1.045;g.drawImage(imgT||img,-z/2,-z/2,z,z);g.restore();
     if(mix>.02){g.fillStyle=`rgba(255,110,80,${.34*mix})`;g.beginPath();g.arc(cx,cy,D/2,0,6.2832);g.fill()}}
   g.globalCompositeOperation='lighter';
@@ -961,6 +961,8 @@ function draw(ms){
     const n=Math.sin(x0*3.1+t*1.7)+Math.sin(y0*4.3-t*2.1)+Math.sin(z0*3.7+t*1.3),r=R*(1+amp*n*.7);
     const X=x0*c-z0*s,Z=x0*s+z0*c,Y=y0*k-Z*q,D=y0*q+Z*k,f=(D+1)/2;
     g.fillStyle=`rgba(${col},${.1+.85*f*f})`;const d=.7+1.7*f;g.fillRect(cx+X*r-d/2,cy+Y*r-d/2,d,d)}
+  }
+  if(face&&mode!=='idle')for(let i=0;i<96;i++){const a=i/96*6.2832-1.5708,m=mode==='think'?6*Math.max(0,Math.sin(a*2-t*5)):amp*75*Math.abs(Math.sin(i*.55+t*5)*Math.sin(i*.21-t*2.3));g.strokeStyle=`rgba(${col},.75)`;g.lineWidth=1.6;g.beginPath();g.moveTo(cx+Math.cos(a)*(R*1.045),cy+Math.sin(a)*(R*1.045));g.lineTo(cx+Math.cos(a)*(R*1.045+m),cy+Math.sin(a)*(R*1.045+m));g.stroke()}
   g.lineCap='round';
   const now=new Date(),sec=now.getSeconds()+now.getMilliseconds()/1000,R2=R*1.13;
   g.shadowColor='#7fdcff';g.shadowBlur=22;g.strokeStyle=`rgba(${col},.9)`;g.lineWidth=2;g.beginPath();g.arc(cx,cy,R*(1+amp*.5),0,6.2832);g.stroke();g.shadowBlur=0;

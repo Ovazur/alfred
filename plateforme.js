@@ -59,17 +59,26 @@ let ctx,ana,buf=new Uint8Array(256),jeu=0,srcs=new Set(),fin=null;const garde=ne
 const reveil=()=>{try{ctx??=new(window.AudioContext||window.webkitAudioContext)();if(!ana){ana=ctx.createAnalyser();ana.fftSize=512;ana.connect(ctx.destination)}ctx.resume()}catch{}};
 addEventListener('click',reveil,true);addEventListener('touchend',reveil,true);
 const session=t=>{try{if(navigator.audioSession)navigator.audioSession.type=t}catch{}};
+let sansLettres=false;
+/* sans minutage : les lettres sont réparties sur les moments où la voix s'entend */
+function estime(t,a){const x=a.getChannelData(0),h=Math.round(a.sampleRate*.02),E=[];for(let i=0;i+h<=x.length;i+=h){let s=0;for(let k=0;k<h;k+=4)s+=Math.abs(x[i+k]);E.push(s/(h/4))}
+  const m=Math.max(...E)*.06,on=[];E.forEach((e,i)=>{if(e>m)on.push(i*.02)});const c=[...t],w=c.map(q=>/[a-zà-ÿœ]/i.test(q)?1:/\d/.test(q)?3:.15),W=w.reduce((s,q)=>s+q,0);let k=0;const d=[],f=[],at=q=>on[Math.min(on.length-1,Math.max(0,Math.floor(q*on.length)))]||0;
+  for(const q of w){d.push(at(k/W));k+=q;f.push(at(k/W))}return{c,d,f}}
 async function audio(texte,rate,signal,avant){
   const K=cles(),v=K.voix,m=lire('modeleVoix','eleven_v4_turbo'),id=[v,m,rate,texte].join('|');if(garde.has(id))return garde.get(id);
   if(!K.eleven||!v)throw erreur('cle_voix','clé ou voix ElevenLabs absente');
   const url='https://api.elevenlabs.io/v1/text-to-speech/'+encodeURIComponent(v)+'?output_format=mp3_44100_128';
   const cache=await caches?.open('alfred-voix').catch(()=>null),req='https://voix.local/'+encodeURIComponent(id);
-  let b=texte.length<70?await cache?.match(req).then(r=>r?.arrayBuffer()).catch(()=>null):null;
-  if(!b){let r;try{r=await fetch(url,{method:'POST',signal,headers:{'content-type':'application/json','xi-api-key':K.eleven},body:JSON.stringify({text:texte,model_id:m,language_code:'fr',...(rate!==1?{voice_settings:{speed:Math.min(1.2,Math.max(.7,rate))}}:{}),...(avant&&m==='eleven_flash_v2_5'?{previous_text:avant}:{})})})}
+  /* minutage de chaque lettre, pour les lèvres ; si le modèle ne le donne pas, il est estimé */
+  let al=null,b=texte.length<70?await cache?.match(req).then(r=>r?.arrayBuffer()).catch(()=>null):null;
+  if(b)al=await cache?.match(req+'/lettres').then(r=>r?.json()).catch(()=>null);
+  if(!b){let r;const envoi=u=>fetch(u,{method:'POST',signal,headers:{'content-type':'application/json','xi-api-key':K.eleven},body:JSON.stringify({text:texte,model_id:m,language_code:'fr',...(rate!==1?{voice_settings:{speed:Math.min(1.2,Math.max(.7,rate))}}:{}),...(avant&&m==='eleven_flash_v2_5'?{previous_text:avant}:{})})});
+    try{r=await envoi(sansLettres?url:url.replace('?','/with-timestamps?'));if(!sansLettres&&[400,404,405,422].includes(r.status)){const r2=await envoi(url);if(r2.ok)sansLettres=true;r=r2}}
     catch(e){throw e?.name==='AbortError'?erreur('stopped','arrêt'):erreur('voix_reseau','ElevenLabs injoignable')}
     if(!r.ok){const j=await r.json().catch(()=>({})),d=j.detail;throw erreur(r.status===401?'cle_voix':'voix_'+r.status,(d?.message||(typeof d==='string'?d:'')||'HTTP '+r.status))}
-    b=await r.arrayBuffer();plus(0,texte.length);if(texte.length<70)cache?.put(req,new Response(b.slice(0))).catch(()=>{})}
-  const a=await ctx.decodeAudioData(b);garde.set(id,a);if(garde.size>40)garde.delete(garde.keys().next().value);return a}
+    if((r.headers.get('content-type')||'').includes('json')){const j=await r.json(),q=j.normalized_alignment?.characters?.length?j.normalized_alignment:j.alignment;b=Uint8Array.from(atob(j.audio_base64),c=>c.charCodeAt(0)).buffer;if(q?.characters)al={c:q.characters,d:q.character_start_times_seconds,f:q.character_end_times_seconds}}else b=await r.arrayBuffer();
+    plus(0,texte.length);if(texte.length<70){cache?.put(req,new Response(b.slice(0))).catch(()=>{});if(al)cache?.put(req+'/lettres',new Response(JSON.stringify(al))).catch(()=>{})}}
+  const a=await ctx.decodeAudioData(b);try{const l=al||estime(texte,a);a.levres=window.VISAGE?.phonemes(l.c,l.d,l.f)}catch{}garde.set(id,a);if(garde.size>40)garde.delete(garde.keys().next().value);return a}
 let abandon=null;
 const tts={
   async speak(texte,o={}){
@@ -79,9 +88,13 @@ const tts={
     const F=L.map((t,i)=>audio(t,rate,sg,i?L[0]:''));F.forEach(f=>f.catch(()=>{}));let quand=0;const fins=[];
     for(const f of F){const a=await f;if(no!==jeu)throw erreur('stopped','remplacé');
       if(ctx.state!=='running'){await Promise.race([ctx.resume(),new Promise(r=>setTimeout(r,700))]);if(ctx.state!=='running')throw erreur('no_gesture','son bloqué')}
-      session('playback');const s=ctx.createBufferSource();s.buffer=a;s.connect(ana);srcs.add(s);quand=Math.max(quand,ctx.currentTime+.03);s.start(quand);quand+=a.duration+.12;fins.push(new Promise(r=>s.onended=()=>{srcs.delete(s);r()}))}
+      session('playback');const s=ctx.createBufferSource();s.buffer=a;s.connect(ana);srcs.add(s);quand=Math.max(quand,ctx.currentTime+.03);s.start(quand);s.debut=quand;quand+=a.duration+.12;fins.push(new Promise(r=>s.onended=()=>{srcs.delete(s);r()}))}
     await Promise.race([Promise.all(fins),new Promise(r=>fin=r)]);session('auto');if(no!==jeu)throw erreur('stopped','arrêt');return{playedMs:0}},
   async stop(){jeu++;arret()},onSound(){},onState(){},
+  /* formes de bouche à cet instant, ou null sans minutage */
+  levres(){if(!srcs.size)return{};const t=ctx.currentTime-(ctx.outputLatency||0);for(const s of srcs)if(s.debut!==undefined&&t>=s.debut-.1&&t<s.debut+s.buffer.duration+.05)return s.buffer.levres?VISAGE.instant(s.buffer.levres,t-s.debut+.03):null;return{}},
+  /* lèvres : arrondies (graves, « o ») ou étirées (aigus, « i ») */
+  forme(){if(!srcs.size||!ana)return 0;const f=tts._f??=new Uint8Array(ana.frequencyBinCount),h=ana.context.sampleRate/ana.fftSize;ana.getByteFrequencyData(f);let g=0,m=0;f.forEach((v,i)=>{const z=i*h;if(z>250&&z<1000)g+=v;else if(z>=1600&&z<3600)m+=v});g/=750/h;m/=2000/h;return g+m<20?0:Math.max(-1.6,Math.min(1.1,(m/g-.62)*3.2))},
   niveau(){if(!srcs.size||!ana)return 0;ana.getByteTimeDomainData(buf);return Math.min(.22,buf.reduce((a,v)=>a+Math.abs(v-128),0)/256/128*1.6)}};
 function arret(){abandon?.abort();srcs.forEach(s=>{try{s.onended=null;s.stop()}catch{}});srcs.clear();fin?.();fin=null}
 window.claude={use:async n=>({db,sample,tts})[n]??null};
