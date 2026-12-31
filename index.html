@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Alfred</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#07142a">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icone-180.png">
+<style>
+:root{color-scheme:dark}*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:#07142a linear-gradient(#041329cc,#07142af2 60%),#07142a url(horizon-night.webp) center/cover fixed;background:linear-gradient(#041329b3,#07142af2 70%),url(horizon-night.webp) center/cover fixed #07142a;color:#fff;font:500 17px/1.5 system-ui,sans-serif;padding:32px 20px 60px}
+main{max-width:560px;margin:auto}h1{font-size:34px;line-height:1.1;margin:0 0 8px}h2{font-size:21px;margin:30px 0 6px}p{margin:6px 0;color:#d3e0f0}
+label{display:grid;gap:4px;margin:12px 0}input,select{font:inherit;font-size:16px;color:#fff;background:#0c1e3b;border:1px solid #30496f;border-radius:10px;min-height:46px;padding:8px 12px;width:100%}
+input[type=file]{padding:9px}button{font:inherit;font-weight:700;border:0;border-radius:10px;min-height:46px;padding:8px 18px;background:#8fe3ff;color:#06202e;cursor:pointer}button.s{background:#1a2f52;color:#fff}
+.r{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}.d{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}output{display:block;min-height:24px;color:#9fe8ff}:focus-visible{outline:2px solid #8fe3ff;outline-offset:2px}a{color:#9fe8ff}
+</style>
+</head>
+<body>
+<main id="inst" hidden>
+<h1>Installer Alfred</h1><p>À faire une seule fois sur cet appareil. Tout reste dans ce navigateur, rien n’est envoyé sur GitHub.</p>
+<h2>Votre foyer</h2><p>Si vous avez un fichier de sauvegarde, il remplit cette partie et la voix.</p>
+<label>Fichier de sauvegarde<input type="file" id="fi" accept=".json,application/json"></label>
+<div class="d"><label>Adulte principal<input id="a1" autocomplete="off"></label><label>Deuxième adulte<input id="a2" autocomplete="off"></label><label>Enfant<input id="en" autocomplete="off"></label><label>Son âge<input id="ag" type="number" min="1" max="17"></label></div>
+<label>Ville<input id="vi" autocomplete="off"></label>
+<h2>La voix</h2><label>Clé ElevenLabs<input id="ke" type="password" autocomplete="off"></label><label>Code de la voix<input id="vo" autocomplete="off"></label>
+<label>Style<select id="mv"><option value="eleven_v4_turbo">Expressive</option><option value="eleven_flash_v2_5">Rapide et régulière</option></select></label>
+<div class="r"><button class="s" id="tv">Tester la voix</button></div><output id="ov"></output>
+<h2>L’intelligence</h2><label>Clé Claude<input id="kc" type="password" autocomplete="off"></label><label>Plafond de dépense par mois, en dollars<input id="pl" type="number" min="1" step="1"></label>
+<p>Alfred s’arrête de lui-même à ce plafond. C’est une estimation : fixez aussi une limite dans votre console Claude.</p>
+<div class="r"><button class="s" id="tc">Tester l’intelligence</button></div><output id="oc"></output>
+<div class="r" style="margin-top:34px"><button id="go">Ouvrir Alfred</button><button class="s" id="ex">Copier la sauvegarde</button></div><output id="og"></output><p id="cs"></p>
+</main>
+<script src="plateforme.js"></script>
+<script>
+{
+const A=window.ALFRED,$=i=>document.getElementById(i),norm=s=>String(s).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'')||'x';
+const remplir=()=>{const f=A.foyer()||{},k=A.cles();$('a1').value=f.a1||'';$('a2').value=f.a2||'';$('en').value=f.enfant||'';$('ag').value=f.age||'';$('vi').value=f.ville||'';$('ke').value=k.eleven||'';$('kc').value=k.claude||'';$('vo').value=k.voix||'';$('pl').value=A.lire('plafond',10);$('mv').value=A.lire('modeleVoix','eleven_v4_turbo');const c=A.conso();$('cs').textContent='Ce mois-ci, estimation : '+c.usd.toFixed(2)+' $ d’intelligence et '+c.car.toLocaleString('fr-FR')+' caractères de voix.'};
+const garder=()=>{A.ecrire('cles',{eleven:$('ke').value.trim(),claude:$('kc').value.trim(),voix:$('vo').value.trim()});A.ecrire('foyer',{a1:$('a1').value.trim(),a2:$('a2').value.trim(),enfant:$('en').value.trim(),age:+$('ag').value||5,ville:$('vi').value.trim()});A.ecrire('plafond',Math.max(1,+$('pl').value||10));A.ecrire('modeleVoix',$('mv').value)};
+const dire=e=>({cle_claude:'Clé Claude refusée ou absente.',cle_voix:'Clé ElevenLabs refusée ou absente, ou permission manquante.',credit:'Le compte Claude n’a plus de crédit.',plafond:'Plafond mensuel atteint.',no_gesture:'Son bloqué : touchez encore le bouton.'}[e?.code]||'Échec')+' '+(e?.message||e);
+async function ouvrir(){
+  const f=A.foyer(),t=await fetch('alfred.html').then(r=>{if(!r.ok)throw Error('alfred.html introuvable');return r.text()});
+  const M={A1:f.a1,A2:f.a2,ENF:f.enfant,VILLE:f.ville||'la maison',AGE:f.age||5},S={a1:norm(f.a1),a2:norm(f.a2),enf:norm(f.enfant)},prop=s=>String(s).replace(/[<>&"'`\\$]/g,'');
+  window.ALFRED_NOMS=x=>x.replace(/__(A1|A2|ENF|VILLE|AGE)__/g,(_,k)=>prop(M[k])).replace(/__(a1|a2|enf)__/g,(_,k)=>S[k]);
+  const h=window.ALFRED_NOMS(t);document.open();document.write(h);document.close()}
+$('fi').onchange=async e=>{try{garder();A.importer(await e.target.files[0].text());remplir();$('og').textContent='Sauvegarde chargée.'}catch(x){$('og').textContent=x.message}};
+$('tv').onclick=async()=>{garder();$('ov').textContent='Un instant…';try{await A.testVoix();$('ov').textContent='Voix prête.'}catch(e){$('ov').textContent=dire(e)}};
+$('tc').onclick=async()=>{garder();$('oc').textContent='Un instant…';try{await A.testClaude();$('oc').textContent='Intelligence prête.'}catch(e){$('oc').textContent=dire(e)}};
+$('ex').onclick=()=>navigator.clipboard.writeText(A.exporter()).then(()=>$('og').textContent='Sauvegarde copiée. Collez-la dans une note. Les clés n’y sont pas.',()=>$('og').textContent='Copie refusée');
+const essai=()=>{garder();const f=A.foyer();if(!f.a1||!f.a2||!f.enfant){$('og').textContent='Indiquez les trois prénoms.';return}if(new Set([norm(f.a1),norm(f.a2),norm(f.enfant)]).size<3){$('og').textContent='Les trois prénoms doivent être différents.';return}if(location.hash)history.replaceState(null,'',location.pathname);ouvrir().catch(e=>{$('inst').hidden=false;$('og').textContent=e.message})};
+$('go').onclick=essai;
+const k=A.cles(),f=A.foyer();
+if(location.hash!=='#reglages'&&k.claude&&f?.a1&&f.a2&&f.enfant)ouvrir().catch(e=>{$('inst').hidden=false;remplir();$('og').textContent=e.message});else{$('inst').hidden=false;remplir()}
+}
+</script>
+</body>
+</html>
