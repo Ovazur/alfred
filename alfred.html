@@ -135,6 +135,30 @@ body.qz #orb{position:fixed;z-index:8;top:calc(var(--st) + 8px);left:0;right:0;h
  .carton{grid-column:2;grid-row:1/3;border-radius:36px 0 0 36px;max-height:none;padding:44px 32px calc(var(--nav) + 20px)}.onglets{left:auto;width:440px}.sheet{inset:0 0 var(--nav) auto;width:440px;border-radius:36px 0 0 0;padding:30px 28px 0}.big{width:calc(100% + 56px);margin:0 -28px 16px}.tabs,#body{margin:0 -28px;padding-inline:28px}
  #land i:not(.shade){bottom:0;top:0}#qz,#intro{left:auto;width:520px;inset-block:0;border-radius:36px 0 0 36px;padding:44px 36px}#intro{align-content:center}body.qz #orb{right:520px;height:100%;top:0}#cook{padding:50px max(10vw,60px)}body.cuisine #orb{right:max(10vw,60px);top:50px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+/* première rencontre : scène crème, toujours claire */
+body.scene{--fond:#f5f0e6;--carte:#fffdf9;--encre:#1d1719;--doux:#6b6064;--trait:#e2d6c1;--creux:#ebe0cd;--ton:#7a2036;--plein:#7a2036;color:var(--encre);color-scheme:light}
+body.scene .top,body.scene .carton,body.scene .onglets,body.scene #toast{visibility:hidden}
+#sc{position:fixed;inset:0;z-index:10;background:radial-gradient(110% 62% at 50% 46%,#fffaf0 0,#f7efe0 48%,#eadcc3 100%)}
+body.scene #orb{position:fixed;inset:0;z-index:11;width:100%;height:100%;margin:0;pointer-events:none}
+#scF{position:fixed;inset:0;z-index:13;pointer-events:none;display:flex;flex-direction:column;padding:calc(14px + var(--st)) 22px 0}
+#scF button,#scF form{pointer-events:auto}
+#scH{display:flex;align-items:center;gap:14px;min-height:44px}#scG{flex:1;display:flex;gap:5px;transition:opacity .5s}#scG i{flex:1;height:3px;border-radius:2px;background:#cdbd9f;overflow:hidden}#scG i::after{content:"";display:block;height:100%;background:var(--ton);transform:scaleX(0);transform-origin:0 0;transition:transform .7s}#scG .on::after{transform:none}
+#scX{color:var(--ton);font-weight:600;padding:0 2px}
+#scT{font-size:clamp(32px,9vw,46px);line-height:1.08;font-weight:700;letter-spacing:-.028em;text-align:center;margin-top:14px;text-wrap:balance;transition:opacity .45s,transform .6s cubic-bezier(.2,.9,.25,1),filter .45s}#scT.off{opacity:0;transform:translateY(14px);filter:blur(8px)}
+#scS{position:fixed;inset:0;z-index:14;display:grid;place-content:center;justify-items:center;gap:26px;text-align:center;transition:opacity .7s;padding:24px}#scS.off{opacity:0;pointer-events:none}
+#scS h1{font-size:clamp(46px,14vw,72px);font-weight:700;letter-spacing:-.045em;line-height:1}#scS p{color:var(--doux);font-size:18px;margin-top:-10px}#scS button{min-height:58px;padding:0 38px;font-size:19px;border-radius:30px;margin-top:14px}
+#scC{position:fixed;left:0;right:0;bottom:0;z-index:13;background:var(--fond);border-radius:28px 28px 0 0;padding:24px 22px calc(22px + var(--sb));box-shadow:0 -12px 40px #6d56321f;display:grid;gap:10px;transition:transform .6s cubic-bezier(.2,.9,.25,1)}#scC.off{transform:translateY(105%)}#scC:empty{display:none}
+#scC .solid,#scC .soft,#scC .nom{min-height:58px;font-size:19px;border-radius:18px}#scC .nom{background:var(--carte);border:1px solid var(--trait);font-weight:600}#scC .rien{background:none;color:var(--ton);font-weight:600}
+#scC form{display:grid;gap:12px}#scC .qui{grid-template-columns:1fr 1fr}#scC .qui button{min-height:50px;font-size:18px}#scC input{min-height:56px;font-size:19px}
+.orb-o{position:fixed;left:0;top:0;pointer-events:none;will-change:transform;transition:opacity .6s}.orb-o.off{opacity:0}
+.orb-o img{width:112px;height:112px;border-radius:50%;object-fit:cover;display:block;border:4px solid #fffdf9;box-shadow:0 14px 30px #5b431f45}
+#scL{position:fixed;left:20px;right:20px;bottom:calc(26px + var(--sb));z-index:13;display:grid;gap:9px;pointer-events:none;max-width:460px;margin:auto}
+#scL div{background:#fffdf9f2;border-radius:18px;padding:13px 16px;font-size:17px;line-height:1.3;display:flex;gap:13px;align-items:center;box-shadow:0 10px 30px #5b431f2b;animation:lever .7s cubic-bezier(.2,.9,.25,1) both;transition:opacity .4s}#scL svg{width:26px;height:26px;color:var(--ton)}#scL b{font-weight:600;color:var(--ton);min-width:58px}#scL.off div{opacity:0}
+@keyframes lever{from{opacity:0;transform:translateY(34px) scale(.94);filter:blur(7px)}}
+/* l'entretien se poursuit dans la même lumière */
+body.qz #land{display:none}body.qz{background:radial-gradient(100% 60% at 50% 20%,var(--carte),var(--creux))}
+@media(min-width:900px){#scC{left:50%;right:auto;width:520px;margin-left:-260px}}
+.hi h2{white-space:nowrap;font-size:clamp(26px,7.7vw,34px)}
 </style>
 </head>
 <body>
@@ -155,6 +179,10 @@ body.qz #orb{position:fixed;z-index:8;top:calc(var(--st) + 8px);left:0;right:0;h
 <nav class="onglets" id="bar"><button data-o="jour"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="3"/><path d="M4 10h16M8.500 3v4M15.500 3v4"/></svg>Journée</button><button data-o="menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 17.500h18M5 17.500a7 7 0 0 1 14 0M12 10.500V8M10.500 8h3"/></svg>Repas</button><button id="talk" aria-label="Parler à Alfred"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.500 11.500a6.500 6.500 0 0 0 13 0M12 18v3"/></svg><span id="wave"></span></button><button data-o="courses"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.500h16l-1.600 10H5.600zM8.500 9.500l3-5M15.500 9.500l-3-5"/></svg>Courses</button><button data-o="maison"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11.500 12 5l8 6.500V20H4zM10 20v-5.500h4V20"/></svg>Maison</button></nav>
 <section class="sheet" id="sheet" hidden><header><h2 id="ttl"></h2><button class="rond" id="close" aria-label="Fermer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.500 6.500l11 11M17.500 6.500l-11 11"/></svg></button></header><div class="seg" id="seg" hidden></div><div class="tabs" id="tabs" hidden></div><input id="find" type="search" autocomplete="off" placeholder="Plat ou ingrédient" aria-label="Chercher une recette" hidden><div id="body"></div><form id="add"><input id="addIn" autocomplete="off" aria-label="Ajouter"><button class="solid">Ajouter</button></form></section>
 <section id="cook" hidden><header><div><button id="ckX">Quitter</button><h2 id="ck"></h2><p id="ckE"></p></div></header><div id="prog"></div><div id="step"></div><footer><button class="soft" id="ckT">Minuteur</button><button class="soft" id="ckP">Précédent</button><button class="soft" id="ckS">Relire</button><button class="solid" id="ckN">Suivant</button></footer></section>
+<div id="sc" hidden></div>
+<div id="scF" hidden><div id="scH"><div id="scG"></div><button id="scX">Passer</button></div><h2 id="scT" class="off" aria-live="polite"></h2></div>
+<div id="scL" class="off"></div><section id="scC" class="off"></section>
+<div id="scS" hidden><h1>Alfred</h1><p>Montez le son, je vous attends.</p><button class="solid" id="scGo">Entrer</button></div>
 <section id="intro" hidden><h2 id="inT"></h2><p>Je vous pose quelques questions à voix haute, sur vous, vos goûts et vos journées. Comptez dix minutes. Vous pouvez passer, ou reprendre plus tard.</p><p>Vos réponses restent sur ce téléphone. Elles sont transmises à Claude quand je réfléchis pour vous.</p><div class="acts"><button class="solid" id="inOk">Commencer</button><button class="soft" id="inNo">Plus tard</button></div></section>
 <section id="qz" hidden><div class="qzh"><div class="qzl"><i id="qzP"></i></div><div class="qzr"><p id="qzS"></p><button id="qzF">Plus tard</button></div></div><h2 id="qzQ"></h2><div id="qzB"></div><button id="qzM"></button><footer><button class="soft" id="qzR">Retour</button><button class="soft" id="qzX">Passer</button><button class="solid" id="qzN">Continuer</button></footer></section>
 <div id="toast" role="status" hidden><span></span><button>Annuler</button></div>
@@ -444,7 +472,7 @@ function label(){if(qz)qzMicro();
 /* suggestions pendant qu'on cherche quoi dire */
 let idee=false;function idees(on){idee=on;document.body.classList.toggle('idees',on||(!!cfg.nom&&estEnf()))}
 function veilleStop(){clearTimeout(vT);clearTimeout(vR);const r=vr;vr=null;vOn=false;if(r)try{r.abort()}catch{}label()}
-function veilleBientot(ms=350){clearTimeout(vR);vR=setTimeout(()=>{if(mode==='idle')veille()},ms)}
+function veilleBientot(ms=350){clearTimeout(vR);vR=setTimeout(()=>{if(mode==='idle'&&!sc)veille()},ms)}
 function veille(clic){
   if(!veillant()||vr||document.hidden||mode==='think'||mode==='speak')return;
   if(!clic&&!ls('micOk')&&Date.now()-(ls('micDemande')||0)>6e4)return;
@@ -549,11 +577,11 @@ let qz=null;
 function qzMicro(){const b=$('qzM');b.hidden=!SR||!srOK;b.classList.toggle('on',vOn);b.textContent=vOn?'Je vous écoute, parlez':mode==='speak'?'Alfred parle':'Répondre à voix haute'}
 const typeDe=q=>q==='foyer'?'foyer':q==='__enf__'?'enfant':'adulte';
 function entretien(q,intro){
-  const T=typeDe(q),Q=PF.pour(T,NOMSQ),v=S.profils.get(q)||{rep:{},i:0},i=v.fini?0:Math.min(v.i||0,Q.length-1);
+  const T=typeDe(q),Q=PF.pour(T,NOMSQ).filter(x=>!(civ(q)&&(x.id==='appel'||x.id==='adresse'))),v=S.profils.get(q)||{rep:{},i:0},iq=Q.findIndex(x=>x.id===v.qid),i=v.fini?0:iq>=0?iq:Math.min(v.i||0,Q.length-1);
   hush();menu(false);if(panel)hide();$('cook').hidden=true;qz={q,Q,i,rep:{...v.rep},revoir:!!v.fini,plus:null};document.body.classList.add('qz');$('qz').hidden=false;$('qz').classList.remove('fin');document.querySelectorAll('#qz button').forEach(b=>b.disabled=false);qzMicro();
-  const mot=intro||(i?'Reprenons là où nous en étions. ':T==='adulte'?'Pour bien vous servir, je dois vous connaître. Répondez à voix haute ou touchez l’écran. Dites passer si une question vous gêne. ':'');
+  const mot=intro||(i?'Reprenons là où nous en étions. ':T==='adulte'?'Répondez de vive voix, ou touchez l’écran. Dites passer si une question vous gêne. ':'');
   qzMontre(mot)}
-function qzGarde(fini){const o=S.profils.get(qz.q)||{};write('profils',qz.q,{...o,rep:qz.rep,i:qz.i,fini:fini||!!o.fini,t:Date.now()})}
+function qzGarde(fini){const o=S.profils.get(qz.q)||{};write('profils',qz.q,{...o,rep:qz.rep,i:qz.i,qid:qz.Q[qz.i]?.id,fini:fini||!!o.fini,t:Date.now()})}
 function qzMontre(avant=''){
   const Q=qz.Q[qz.i],v=qz.rep[Q.id];$('qzS').textContent=(qz.q==='foyer'?'La maison':QUI[qz.q])+', '+Q.s.toLowerCase();$('qzP').style.width=(qz.i+1)/qz.Q.length*100+'%';$('qzQ').textContent=Q.q.replace(/ ([?!:])/g,' $1');
   const B=$('qzB'),multi=Q.t==='multi';
@@ -567,7 +595,7 @@ function qzLire(){const Q=qz.Q[qz.i],t=$('qzT')?.value.trim()||'';
 function qzAvance(passer){const Q=qz.Q[qz.i],v=passer?qz.rep[Q.id]:qzLire();
   if(Q.crit&&v===undefined){hush();speak('Celle-ci, j’ai besoin d’une réponse. S’il n’y a aucune allergie, dites aucune.');return}
   if(v===undefined)delete qz.rep[Q.id];else qz.rep[Q.id]=v;
-  hush();if(qz.i<qz.Q.length-1){qz.i++;qzGarde(false);qzMontre()}else qzFin()}
+  hush();if(qz.i<qz.Q.length-1){const av=Q.s;qz.i++;qzGarde(false);if(Q.id==='ambiance'||Q.id==='debit')appliquer(qz.q);const s2=qz.Q[qz.i].s;qzMontre(s2!==av?passage(s2):'')}else qzFin()}
 $('qzB').onclick=e=>{const b=e.target.closest('[data-o]');if(!b)return;const Q=qz.Q[qz.i],on=b.getAttribute('aria-pressed')!=='true',seul=/^(Aucune?|Rien|Jamais|Pas de)/;
   if(Q.t==='choix'){$('qzB').querySelectorAll('[data-o]').forEach(x=>x.setAttribute('aria-pressed',x===b));if($('qzT'))$('qzT').value='';note([660],.03,.09);setTimeout(()=>qz&&qz.Q[qz.i]===Q&&qzAvance(),260);return}
   b.setAttribute('aria-pressed',on);if(on)$('qzB').querySelectorAll('[data-o]').forEach(x=>{if(x!==b&&(seul.test(b.dataset.o)||seul.test(x.dataset.o)))x.setAttribute('aria-pressed',false)});note([660],.03,.09)};
@@ -593,7 +621,7 @@ async function qzFin(){
   const q=qz.q,T=typeDe(q),r=qz.rep,nom=q==='foyer'?'la maison':QUI[q];
   qz.occupe=true;$('qzQ').textContent='J’organise tout pour '+(q==='foyer'?'la maison':nom)+'…';$('qzB').innerHTML='';$('qzS').textContent='Un instant';document.querySelectorAll('#qz footer button').forEach(b=>b.disabled=true);
   /* deux questions sur mesure, une seule fois */
-  if(!qz.plus&&!qz.revoir&&q!=='foyer'&&sample){speak('Merci. Laissez-moi un instant pour relire vos réponses.');
+  if(!qz.plus&&!qz.revoir&&q!=='foyer'&&sample){speak('Je vous remercie'+(civ(q)?', '+nomme(q):'')+'. Accordez-moi un instant, je relis vos réponses.');
     try{const x=await sample('Voici les réponses de '+nom+(T==='enfant'?', un enfant, données par un parent':'')+' à un entretien d’accueil : '+JSON.stringify(PF.libelles(T,NOMSQ,r))+'\nTu es son majordome. Trouve les 3 questions courtes les plus utiles pour préciser ce qui est flou ou prometteur dans ces réponses, sans répéter une question déjà posée, sans sujet médical, intime ou financier. Vouvoie. Réponds uniquement en JSON : {"questions":["..."]}'),L=(jsonDe(x.text).questions||[]).slice(0,3).map(String);
       if(qz&&L.length){qz.plus=L;const d=qz.Q.length;qz.occupe=false;qz.Q=[...qz.Q,...L.map((t,i)=>({s:'Pour affiner',id:'plus'+i,t:'texte',q:t}))];qz.i=d;hush();document.querySelectorAll('#qz footer button').forEach(b=>b.disabled=false);qzMontre('Encore trois questions, rien que pour vous. ');return}}catch(e){if(e?.code)toast('Questions sur mesure indisponibles ('+e.code+')')}
     if(!qz)return}
@@ -612,14 +640,14 @@ async function qzFin(){
   const o=S.profils.get(q);write('profils',q,{...o,portrait:String(P.portrait||'').slice(0,900),idees:L_(P.propositions).filter(x=>x?.titre&&x?.demande).slice(0,6).map(x=>({titre:String(x.titre).slice(0,40),demande:String(x.demande).slice(0,300)}))});
   indices();if(!qz)return;
   /* récapitulatif */
-  const suite=!pret('foyer')&&q!=='foyer'?'foyer':!pret('__enf__')&&q!=='__enf__'?'__enf__':'';
+  const suite=!pret('foyer')&&q!=='foyer'?'foyer':!pret('__enf__')&&q!=='__enf__'?'__enf__':['__a1__','__a2__'].find(z=>z!==q&&!pret(z)&&z!==lect())||'',la=civ(lect())?', '+nomme(lect()):'';
   $('qzS').textContent=q==='foyer'?'La maison':nom;$('qzQ').textContent='Tout est en place.';
-  $('qz').classList.add('fin');$('qzB').innerHTML=(ote?`<p>${ote} repas prévu${ote>1?'s ont été retirés':' a été retiré'} : ingrédients incompatibles.</p>`:'')+(F.length?'<ul class="fait">'+F.map((f,i)=>`<li><span>${esc(f.l)}</span><button data-ret="${i}">Retirer</button></li>`).join('')+'</ul>':'<p>Vos préférences sont actives : horaires, repas, voix et ambiance.</p>')+`<div class="acts">${suite?`<button class="solid" id="qzSuite">${suite==='foyer'?'Continuer avec la maison':'Continuer avec '+esc(QUI.__enf__)}</button>`:''}<button class="${suite?'soft':'solid'}" id="qzOk">Ouvrir Alfred</button><button class="soft" id="qzEnv">Envoyer à l’autre téléphone</button></div>`;
+  $('qz').classList.add('fin');$('qzB').innerHTML=(ote?`<p>${ote} repas prévu${ote>1?'s ont été retirés':' a été retiré'} : ingrédients incompatibles.</p>`:'')+(F.length?'<ul class="fait">'+F.map((f,i)=>`<li><span>${esc(f.l)}</span><button data-ret="${i}">Retirer</button></li>`).join('')+'</ul>':'<p>Vos préférences sont actives : horaires, repas, voix et ambiance.</p>')+`<div class="acts">${suite?`<button class="solid" id="qzSuite">${suite==='foyer'?'Continuer avec la maison':'Continuer avec '+esc(QUI[suite])}</button>`:''}<button class="${suite?'soft':'solid'}" id="qzOk">Ouvrir Alfred</button><button class="soft" id="qzEnv">Envoyer à l’autre téléphone</button></div>`;
   $('qzB').querySelectorAll('[data-ret]').forEach(b=>b.onclick=()=>{const f=F[b.dataset.ret];write(f.c,f.id,null);b.closest('li').remove()});
-  if($('qzSuite'))$('qzSuite').onclick=()=>entretien(suite,suite==='foyer'?'Parlons de la maison. ':'');
+  if($('qzSuite'))$('qzSuite').onclick=()=>/^__a[12]__$/.test(suite)?(qzFerme(),devenir(QUI[suite])):entretien(suite,suite==='foyer'?'Parlons de la maison. ':'');
   $('qzOk').onclick=()=>{const v=S.profils.get('foyer')?.rep?.ville,f=window.ALFRED.foyer();qzFerme();if(v&&f&&!f.ville){window.ALFRED.ecrire('foyer',{...f,ville:v.replace(/^(à|a|nous habitons|on habite|j’habite|j'habite)( à| a)? /i,'').slice(0,60)});location.reload()}};
   $('qzEnv').onclick=envoyer;
-  hush();speak((F.length?'C’est fait. J’ai déjà inscrit '+F.length+(F.length>1?' choses':' chose')+' pour vous. ':'C’est fait. ')+(suite==='foyer'?'Il me reste huit questions sur la maison. On continue ?':suite?'J’aimerais maintenant connaître '+QUI.__enf__+'. On continue ?':'Je suis prêt.'));
+  hush();speak((F.length?'Tout est en ordre'+la+'. J’ai déjà inscrit '+F.length+(F.length>1?' choses':' chose')+' pour vous. ':'Tout est en ordre'+la+'. ')+(suite==='foyer'?'Il me reste huit questions sur la maison. Poursuivons-nous ?':suite==='__enf__'?'J’aimerais à présent connaître '+QUI.__enf__+'. Poursuivons-nous ?':suite?'Il ne me reste qu’à faire la connaissance de '+QUI[suite]+'. Si vous êtes ensemble, passez-lui le téléphone.':'Je suis à votre entière disposition.'));
   qz.attend=suite||'ok'}
 async function envoyer(){const t=window.ALFRED.exporter(),f=new File([t],'alfred-sauvegarde.json',{type:'application/json'});
   try{if(navigator.canShare?.({files:[f]})){await navigator.share({files:[f],title:'Alfred'});return}}catch(e){if(e?.name==='AbortError')return}
@@ -632,19 +660,92 @@ function indices(){const p=S.profils.get(lect())?.idees||[],T=rep(lect()).pese||
 const POINT='Fais-moi mon point du jour, selon les rubriques que j’ai choisies, avec ce qui mérite vraiment mon attention.';
 /* questions restées sans réponse : Alfred les glisse une par une, un jour après l'autre */
 const manque=q=>PF.pour(typeDe(q),NOMSQ).filter(x=>rep(q)[x.id]===undefined&&!['silence','sante'].includes(x.id)).slice(0,3).map(x=>x.id+' : '+x.q);
+/* ---------- la première rencontre ---------- */
+const famille=()=>window.ALFRED.foyer()?.famille||'';
+const civ=q=>/^(Madame|Monsieur)$/.test(rep(q).appel||'')?rep(q).appel:'';
+const nomme=(q,k)=>{const c=civ(q);return !c?QUI[q]||'':k===1&&famille()?c+' '+famille():k===2?(c==='Madame'?'très chère':'cher Monsieur'):c};
+const vu=q=>!!(ls('accueilli')||{})[q];
+let sc=null,scCam=0,scBut=0,scNe=0,orbe=[];
+const IS={bulle:'<path d="M4 5.5h16v10.500H11L6.500 20v-4H4z"/>',lune:'<path d="M19 14.500A7.500 7.500 0 0 1 9.500 5a7.500 7.500 0 1 0 9.500 9.500z"/>',point:'<path d="M9 9a3 3 0 1 1 4.200 2.800c-.8.4-1.200 1-1.200 2.200M12 17.500h.01"/><circle cx="12" cy="12" r="9"/>',dent:'<path d="M8 4c-2.500 0-4 2-3.600 4.600C5 12 6 13 6.500 17c.2 2 .8 3 1.700 3 1.600 0 1.200-5 3.800-5s2.200 5 3.800 5c.9 0 1.500-1 1.700-3 .5-4 1.500-5 2.100-8.400C20 6 18.500 4 16 4c-1.700 0-2.500.8-4 .8S9.700 4 8 4z"/>',plume:'<path d="M5 19c2-8 7-13 14-14 0 7-5 11-11 11M5 19l6-7"/>'};
+const isvg=k=>`<svg viewBox="0 0 24 24" aria-hidden="true">${IS[k]}</svg>`;
+const pose=ms=>new Promise(r=>{const n=sc?.n,f=Date.now()+ms;(function b(){!sc||sc.n!==n||sc.saut||Date.now()>=f?r():setTimeout(b,60)})()});
+function scTitre(t){const e=$('scT');e.classList.add('off');setTimeout(()=>{if(!sc)return;e.textContent=t;if(t)e.classList.remove('off')},e.textContent?430:30)}
+function scCarte(h){const c=$('scC');if(!h){c.classList.add('off');scBut=0;return}c.innerHTML=h;c.classList.add('off');void c.offsetWidth;c.classList.remove('off');scBut=1}
+function scLignes(L){const e=$('scL');e.classList.toggle('off',!L.length);if(L.length)e.innerHTML=L.map((x,i)=>`<div style="animation-delay:${i*1.05+.25}s">${x}</div>`).join('')}
+function scOrbite(L){orbe.forEach(o=>{o.e.classList.add('off');setTimeout(()=>o.e.remove(),650)});orbe=L.map((ph,i)=>{const e=document.createElement('div');e.className='orb-o off';e.innerHTML=`<img src="photos/${ph}" alt="">`;document.body.append(e);setTimeout(()=>e.classList.remove('off'),120+i*260);return{e,a:i/L.length*Math.PI*2+Math.PI/2}})}
+const scVite=()=>({rate:Math.min(+cfg.rate||1,.97)});
+async function dit(t,apres){
+  const n=sc.n;if(apres&&cfg.voix==='eleven'&&!cfg.muet)setTimeout(()=>tts?.prepare?.(apres,scVite()),900);
+  mode='speak';humeur=sens(t);
+  let ok=false;if(!cfg.muet){
+    if(!SYS()&&tts)try{await tts.speak(t,scVite());ok=true}catch(e){if(e?.code==='stopped')ok=true}
+    if(!ok&&sc?.n===n&&!sc.saut){const h=await homme();if(h&&sc?.n===n&&!sc.saut)try{await navigateur(t,speakNo,h);ok=true}catch{}}}
+  if(!ok&&sc?.n===n)await pose(t.length*62);
+  if(sc?.n===n)mode='idle'}
+const choix=()=>new Promise(r=>{sc.choix=r});
+$('scC').onclick=e=>{const b=e.target.closest('[data-c]');if(b&&sc?.choix){note([660],.03,.09);const f=sc.choix;sc.choix=null;f(b.dataset.c)}
+  const v=e.target.closest('[data-v]');if(v)$('scC').querySelectorAll('[data-v]').forEach(x=>x.setAttribute('aria-pressed',x===v))};
+$('scC').onsubmit=e=>{e.preventDefault();const c=$('scC').querySelector('[data-v][aria-pressed=true]')?.dataset.v;if(!c){$('scQ').textContent='Madame, ou Monsieur ?';return}const f=sc?.choix;if(f){sc.choix=null;document.activeElement?.blur();f({c,f:$('scN').value.trim().replace(/[<>"]/g,'').slice(0,40)})}};
+$('scX').onclick=()=>{if(sc){sc.saut=true;hush()}};
+function scOuvre(){ /* le décor est posé tout de suite, avant le premier toucher */
+  document.body.classList.add('scene');for(const i of['sc','scF','scS'])$(i).hidden=false;$('scS').classList.remove('off');$('scG').style.opacity=0;$('scX').hidden=true;$('scT').textContent='';scNe=0;scCam=scBut=0}
+function scFerme(){scOrbite([]);scLignes([]);$('scC').classList.add('off');sc=null;for(const i of['sc','scF','scS'])$(i).hidden=true;$('scC').innerHTML='';document.body.classList.remove('scene');clearTimeout(cT)}
+async function scene(q,seuil){
+  hush();veilleStop();if(panel)hide();$('cook').hidden=true;const n=(sc?.n||0)+Date.now();sc={n,saut:false};const la=()=>sc?.n===n;
+  scOuvre();
+  if(seuil)await new Promise(r=>$('scGo').onclick=()=>{wake();window.ALFRED.reveil();r()});else await pose(250);
+  if(!la())return;
+  $('scS').classList.add('off');sc.t0=performance.now();note([392,523,659],.05,.5);
+  const prenom=q=>QUI[q],a=()=>nomme(q),b=()=>nomme(q,1),c=()=>nomme(q,2);
+  const un=q?'Bienvenue'+(civ(q)?', '+b():'')+'. Je me prénomme Alfred, et j’ai l’honneur d’être votre majordome.':'Soyez les bienvenus. Je me prénomme Alfred, et j’ai l’honneur d’être votre majordome. À qui ai-je le plaisir de m’adresser ?';
+  if(cfg.voix==='eleven'&&!cfg.muet)tts?.prepare?.(un,scVite());
+  await pose(2500);if(!la())return;mine('joie',2600);scTitre('Bienvenue');
+  if(!q){const d=dit(un);await pose(4200);if(!la())return;scCarte(Object.keys(QUI).map(k=>`<button class="nom" data-c="${k}">${esc(QUI[k])}</button>`).join(''));
+    q=await choix();if(!la())return;hush();await d;cfg.nom=QUI[q];ls('cfg',cfg);appliquer(q);
+    if(q==='__enf__'){scFerme();return devenir(QUI[q])}}
+  else await dit(un);
+  if(!la())return;
+  if(!civ(q)||!famille()){
+    scTitre('');scCarte(`<form autocomplete="off"><div class="qui">${['Madame','Monsieur'].map(v=>`<button type="button" data-v="${v}" aria-pressed="${civ(q)===v}">${v}</button>`).join('')}</div><input id="scN" autocomplete="off" autocapitalize="words" placeholder="Votre nom de famille" aria-label="Votre nom de famille" value="${esc(famille())}"><p id="scQ" class="void" style="padding:0" hidden></p><button class="solid">C’est noté, Alfred</button></form>`);
+    const d=dit('Enchanté. Comment dois-je vous annoncer ?');const r=await choix();if(!la())return;hush();await d;
+    if(r.f)window.ALFRED.ecrire('foyer',{...(window.ALFRED.foyer()||{}),famille:r.f});
+    const o=S.profils.get(q)||{i:0};write('profils',q,{...o,rep:{adresse:'Vouvoiement',...(o.rep||{}),appel:r.c},t:Date.now()});accueil()}
+  scCarte('');sc.saut=false;$('scX').hidden=false;$('scG').style.opacity=1;
+  const P=['poulet-dore'].map(i=>byId[i]?.ph).concat(CAT.filter(r=>r.k==='plat'&&r.id!=='poulet-dore'&&!interdit(r,'')).slice(0,14).filter((_,i)=>i%3===0).map(r=>r.ph)).filter(Boolean).slice(0,5);
+  const E_=[
+   ['Simplement, parlez-moi','C’est un plaisir, '+b()+'. Parlez-moi comme à une personne de la maison : je vous écoute, et je m’occupe du reste.',()=>scLignes([isvg('bulle')+'« Que mangeons-nous ce soir ? »',isvg('bulle')+'« Ajoutez du lait à la liste. »',isvg('bulle')+'« Notez le dentiste, mardi à 15 h. »'])],
+   ['Vos repas','Vos repas, '+c()+', je les compose selon vos goûts. Je dresse la liste des courses, et je vous guide aux fourneaux, étape par étape.',()=>scOrbite(P)],
+   ['Vos journées','Vos rendez-vous, vos démarches, ces petites choses que l’on oublie : confiez-les-moi. Je les garde en tête à votre place.',()=>scLignes(['<b>8 h 30</b>L’école','<b>12 h 30</b>Un déjeuner déjà choisi','<b>17 h 15</b>Le rendez-vous à ne pas manquer'])],
+   ['Votre plume','Un message délicat à tourner, '+a()+' ? Dites-moi l’intention, je trouve les mots.',()=>scLignes([isvg('plume')+'« Madame, je me permets de revenir vers vous au sujet de… »'])],
+   ['Et pour __ENF__','Quant à __ENF__, je lui réserve des histoires, des devinettes, et deux minutes pour les dents.',()=>scLignes([isvg('lune')+'Une histoire avant de dormir',isvg('point')+'Une devinette',isvg('dent')+'Deux minutes pour les dents'])]];
+  const deja=pret(q),fin=deja?'Voilà, '+a()+'. Je suis à votre entière disposition.':'Il me reste à vous connaître, '+a()+'. Quelques questions, et je réglerai chaque détail à votre convenance. Commençons-nous ?';
+  $('scG').innerHTML=E_.map(()=>'<i></i>').join('');
+  for(let i=0;i<E_.length&&la()&&!sc.saut;i++){const[t,x,f]=E_[i];$('scG').children[i].className='on';scTitre(t);scOrbite([]);scLignes([]);await pose(420);if(!la()||sc.saut)break;f();await dit(x,E_[i+1]?.[1]||fin);await pose(500)}
+  if(!la())return;
+  sc.saut=false;scOrbite([]);scLignes([]);$('scX').hidden=true;$('scG').style.opacity=0;ls('accueilli',{...(ls('accueilli')||{}),[q]:Date.now()});
+  scTitre('');await pose(300);if(!la())return;
+  scCarte(deja?'<button class="solid" data-c="ok">Merci, Alfred</button>':'<button class="solid" data-c="oui">Commençons</button><button class="rien" data-c="non">Plus tard</button>');
+  const d=dit(fin),r=await choix();if(!la())return;hush();await d;scFerme();salue=true;paint();
+  if(r==='oui')entretien(q,S.profils.get(q)?.i?'':'Répondez de vive voix, ou touchez l’écran. Et si une question vous gêne, dites simplement : passer. ');
+  else{if(r==='non')ls('qzPlusTard',iso(new Date()));setMode('idle')}}
+/* passages d'un chapitre à l'autre */
+function passage(s){const q=qz.q;if(typeDe(q)!=='adulte')return '';return{'Votre rythme':'Merci, '+nomme(q)+'. Parlons de vos journées. ','À table':'Passons à table, '+nomme(q,1)+'. ','Ce qui vous pèse':'Voyons à présent ce dont je puis vous décharger. ','Vous, en dehors du reste':'Parlons un peu de vous, '+nomme(q,2)+'. ','Mon service':'Nous y sommes presque, '+nomme(q)+'. '}[s]||''}
+
 function devenir(nom){cfg.nom=nom;ls('cfg',cfg);parle=0;salue=true;hist=[];ls('hist',hist);appliquer(lect());ambiance();paint();accueil();indices();hush();
-  if(!pret(lect()))return entretien(lect(),estEnf()?'Avant de jouer, j’ai besoin d’un parent pour quelques questions. ':'Bonjour '+nom+'. Je suis Alfred. ');
-  speak(estEnf()?'Bonjour '+(rep(lect()).surnom||nom)+' ! On fait quoi aujourd’hui ?':$('hello').textContent+' '+$('say').textContent)}
+  if(!estEnf()&&!vu(lect()))return scene(lect());
+  if(!pret(lect()))return entretien(lect(),estEnf()?'Avant de jouer, j’ai besoin d’un parent pour quelques questions. ':'Je suis à vous, '+nomme(lect())+'. ');
+  speak(estEnf()?'Bonjour '+(rep(lect()).surnom||nom)+' ! On fait quoi aujourd’hui ?':$('hello').textContent.replace(/[.]$/,'')+(civ(lect())&&famille()?' '+famille():'')+'. '+$('say').textContent)}
 function qzSuiteVoix(t){const s=PF.n(t),a=qz.attend;if(/^(oui|d accord|ok|on continue|continue|allons y|vas y|allez y|avec plaisir)/.test(s)){if(a==='ok')$('qzOk').click();else $('qzSuite').click()}else if(/^(non|plus tard|pas maintenant|stop|merci|c est tout)/.test(s))$('qzOk').click();else speak('Dites oui pour continuer, ou plus tard.')}
-function premier(){if(qz||!cfg.nom||estEnf()||pret(lect())||ls('qzPlusTard')===iso(new Date()))return;$('inT').textContent=S.profils.has(lect())?'Reprenons, '+cfg.nom+'.':'Bonjour '+cfg.nom+', faisons connaissance.';$('intro').hidden=false}
-$('inOk').onclick=()=>{$('intro').hidden=true;salue=true;entretien(lect(),S.profils.has(lect())?'':'Bonjour '+cfg.nom+'. Je suis Alfred. Pour bien vous servir, je dois vous connaître. Répondez à voix haute ou touchez l’écran. ')};
+function doitScene(){return !cfg.nom||(!estEnf()&&!vu(lect()))}
+function premier(){if(doitScene()&&!qz&&!sc)return scene(cfg.nom?lect():null,true);if(qz||sc||!cfg.nom||estEnf()||pret(lect())||ls('qzPlusTard')===iso(new Date()))return;$('inT').textContent=S.profils.has(lect())?'Reprenons, '+nomme(lect())+'.':'Faisons connaissance, '+nomme(lect())+'.';$('intro').hidden=false}
+$('inOk').onclick=()=>{$('intro').hidden=true;salue=true;entretien(lect(),S.profils.get(lect())?.i?'':'Répondez de vive voix, ou touchez l’écran. ')};
 $('inNo').onclick=()=>{$('intro').hidden=true;ls('qzPlusTard',iso(new Date()))};
 
 /* ---------- rappels ---------- */
 /* Rendez-vous : quelques minutes avant. Tâches : à l’heure dite. Seulement quand la page est ouverte. */
 let dits=ls('dits')||{};
 function rappels(){
-  const av=+cfg.rappel||0;if(!av||!cfg.nom||qz||mode!=='idle')return;
+  const av=+cfg.rappel||0;if(!av||!cfg.nom||qz||sc||mode!=='idle')return;
   const now=Date.now(),L=[];
   const voir=(id,d,h,avant,apres,phrase)=>{const t=new Date(d+'T'+h).getTime(),k=id+'|'+d+'|'+h;if(now>=t-avant&&now<t+apres&&!dits[k])L.push({k,t,m:phrase(t-now)})};
   for(const i of[0,1]){const d=iso(plus(i));
@@ -660,7 +761,7 @@ function rappels(){
 }
 let parle=0;
 function accueil(){
-  const h=new Date().getHours();$('hello').textContent=(h<5||h>=18?'Bonsoir':'Bonjour')+(cfg.nom?' '+(estEnf()?(/^\p{L}{2,12}$/u.test(rep('__enf__').surnom||'')?rep('__enf__').surnom:cfg.nom):cfg.nom):'');
+  const h=new Date().getHours();$('hello').textContent=(h<5||h>=18?'Bonsoir':'Bonjour')+(cfg.nom?' '+(estEnf()?(/^\p{L}{2,12}$/u.test(rep('__enf__').surnom||'')?rep('__enf__').surnom:cfg.nom):nomme(lect())):'');
   $('setBtn').textContent=(cfg.nom||'A')[0].toUpperCase();
   const M=S.reglages.get('meteo'),ok=M&&Date.now()-M.t<108e5;$('met').textContent=metBusy?'un instant…':ok?M.txt.split(/[,;]/)[0].trim():'voir la météo';
   let html;
@@ -782,7 +883,7 @@ const V={
   const G=[['En retard',retard,'late'],['Aujourd’hui',i=>!i.fait&&i.date===h],['Sans date',i=>!i.fait&&!i.date],['À venir',i=>!i.fait&&i.date>h],['Fait',i=>i.fait]];
   return (L.length?G.map(([n,f,c])=>{const M=L.filter(f);return M.length?`<h3 class="${c||''}">${n}</h3><ul>${M.map(li).join('')}</ul>`:''}).join('')+(L.some(i=>i.fait)?'<div class="acts"><button class="soft" id="tVide">Retirer les tâches faites</button></div>':''):'<p class="void">Démarches, ménage, affaires d’école : confiez-les à Alfred.</p>')+`<details id="tForm" ${ed||plie.tForm?'open':''}><summary>${ed?'Modifier cette tâche':'Ajouter avec une échéance'}</summary><div class="set">${inDr('t_texte','text','Quoi')}<div class="plan">${inDr('t_date','date','Jour')}${inDr('t_heure','time','Heure')}</div><div class="plan">${selDr('t_qui','Pour qui',QUIS)}${selDr('t_repete','Répétition',REPS)}</div><button class="solid" id="tAdd">${ed?'Enregistrer':'Ajouter la tâche'}</button>${ed?'<button class="soft" id="tNo">Annuler la modification</button>':''}</div></details>`},
  memoire:()=>{const L=all('memoire');return L.length?'<ul>'+L.map(i=>`<li><span class="t">${esc(i.texte)}</span>${x('memoire',i.id)}</li>`).join('')+'</ul>':'<p class="void">Alfred retiendra ici les goûts, allergies et habitudes de chacun.</p>'},
- set:()=>`<div class="set"><div class="qui">${Object.keys(QUI).map(q=>`<button data-dev="${esc(QUI[q])}" aria-pressed="${lect()===q&&!!cfg.nom}">${esc(QUI[q])}</button>`).join('')}</div><div class="acts" style="margin:0">${[...Object.keys(QUI),'foyer'].map(q=>`<button class="soft" data-ent="${q}">${pret(q)?'Revoir':S.profils.has(q)?'Reprendre':'Faire'} le profil ${q==='foyer'?'de la maison':': '+esc(QUI[q])}</button>`).join('')}</div><label class="ck"><input type="checkbox" id="sTxt" ${cfg.texte?'checked':''}>Afficher le texte pendant qu’on se parle</label><label>Budget courses par semaine, en euros<input id="sBud" type="number" inputmode="decimal" min="0" value="${esc(S.reglages.get('budget')?.montant??'')}"></label><label>Voix<select id="sVoix">${[['eleven','Alfred, voix ElevenLabs'],['sys','Homme, voix du téléphone'],...hommes().map(v=>['sys:'+v.voiceURI,'Homme, '+nomV(v)])].map(([v,l])=>`<option value="${esc(v)}" ${cfg.voix===v?'selected':''}>${l}</option>`).join('')}</select></label><label>Débit<select id="sRate">${[[.85,'Posé'],[1,'Naturel'],[1.15,'Vif']].map(([v,l])=>`<option value="${v}" ${+cfg.rate===v?'selected':''}>${l}</option>`).join('')}</select></label><label>Rappel vocal avant un rendez-vous<select id="sRap">${[[0,'Aucun rappel'],[5,'5 minutes avant'],[15,'15 minutes avant'],[30,'30 minutes avant'],[60,'1 heure avant']].map(([v,l])=>`<option value="${v}" ${+cfg.rappel===v?'selected':''}>${l}</option>`).join('')}</select></label><p style="color:var(--doux);font-size:15px">Alfred ne peut rappeler que lorsque sa page est ouverte à l’écran.</p><label class="ck"><input type="checkbox" id="sVeille" ${cfg.veille?'checked':''}>Écoute permanente</label><label class="ck"><input type="checkbox" id="sToutes" ${cfg.toutes?'checked':''}>Répondre à toute voix, sans dire « Alfred »</label><p style="color:var(--doux);font-size:15px">Pendant l’écoute, le son est traité par le service vocal du navigateur (Apple ou Google). Désactivez l’écoute permanente pour couper le micro.</p><label class="ck"><input type="checkbox" id="sLibre" ${cfg.libre?'checked':''}>Me réécouter après chaque réponse</label><label class="ck"><input type="checkbox" id="sMuet" ${cfg.muet?'checked':''}>Mode silencieux</label><div class="acts"><button class="soft" id="sCles">Clés et sauvegarde</button><button class="solid" id="sTest">Essayer la voix</button><button class="soft" id="sOubli">Effacer la conversation</button></div></div>`
+ set:()=>`<div class="set"><div class="qui">${Object.keys(QUI).map(q=>`<button data-dev="${esc(QUI[q])}" aria-pressed="${lect()===q&&!!cfg.nom}">${esc(QUI[q])}</button>`).join('')}</div><div class="acts" style="margin:0">${[...Object.keys(QUI),'foyer'].map(q=>`<button class="soft" data-ent="${q}">${pret(q)?'Revoir':S.profils.has(q)?'Reprendre':'Faire'} le profil ${q==='foyer'?'de la maison':': '+esc(QUI[q])}</button>`).join('')}<button class="soft" id="sPres">Revoir la présentation</button></div><label class="ck"><input type="checkbox" id="sTxt" ${cfg.texte?'checked':''}>Afficher le texte pendant qu’on se parle</label><label>Budget courses par semaine, en euros<input id="sBud" type="number" inputmode="decimal" min="0" value="${esc(S.reglages.get('budget')?.montant??'')}"></label><label>Voix<select id="sVoix">${[['eleven','Alfred, voix ElevenLabs'],['sys','Homme, voix du téléphone'],...hommes().map(v=>['sys:'+v.voiceURI,'Homme, '+nomV(v)])].map(([v,l])=>`<option value="${esc(v)}" ${cfg.voix===v?'selected':''}>${l}</option>`).join('')}</select></label><label>Débit<select id="sRate">${[[.85,'Posé'],[1,'Naturel'],[1.15,'Vif']].map(([v,l])=>`<option value="${v}" ${+cfg.rate===v?'selected':''}>${l}</option>`).join('')}</select></label><label>Rappel vocal avant un rendez-vous<select id="sRap">${[[0,'Aucun rappel'],[5,'5 minutes avant'],[15,'15 minutes avant'],[30,'30 minutes avant'],[60,'1 heure avant']].map(([v,l])=>`<option value="${v}" ${+cfg.rappel===v?'selected':''}>${l}</option>`).join('')}</select></label><p style="color:var(--doux);font-size:15px">Alfred ne peut rappeler que lorsque sa page est ouverte à l’écran.</p><label class="ck"><input type="checkbox" id="sVeille" ${cfg.veille?'checked':''}>Écoute permanente</label><label class="ck"><input type="checkbox" id="sToutes" ${cfg.toutes?'checked':''}>Répondre à toute voix, sans dire « Alfred »</label><p style="color:var(--doux);font-size:15px">Pendant l’écoute, le son est traité par le service vocal du navigateur (Apple ou Google). Désactivez l’écoute permanente pour couper le micro.</p><label class="ck"><input type="checkbox" id="sLibre" ${cfg.libre?'checked':''}>Me réécouter après chaque réponse</label><label class="ck"><input type="checkbox" id="sMuet" ${cfg.muet?'checked':''}>Mode silencieux</label><div class="acts"><button class="soft" id="sCles">Clés et sauvegarde</button><button class="solid" id="sTest">Essayer la voix</button><button class="soft" id="sOubli">Effacer la conversation</button></div></div>`
 };
 function paint(force){
   accueil();if(!panel)return;tabs();
@@ -797,6 +898,7 @@ $('body').addEventListener('change',e=>{const t=e.target;
   else if(panel==='set'){cfg.texte=$('sTxt').checked;if(t.id==='sBud')write('reglages','budget',+t.value>0?{montant:+t.value}:null);if(cfg.voix!==$('sVoix').value){hush();setMode('idle');cfg.voix=$('sVoix').value;cfg.voixChoisie=true;vPrete=false;if(!VX[cfg.voix]&&!SYS())bouton()}cfg.rate=+$('sRate').value;cfg.rappel=+$('sRap').value;cfg.libre=$('sLibre').checked;cfg.toutes=$('sToutes').checked;if(cfg.veille!==$('sVeille').checked){cfg.veille=$('sVeille').checked;cfg.veille?veille(true):veilleStop()}cfg.muet=$('sMuet').checked;ls('cfg',cfg);accueil();if(cfg.muet)hush()}
 });
 $('body').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.id==='sPres'){wake();return scene(estEnf()||!cfg.nom?null:lect())}
   if(b.dataset.va)return show(b.dataset.va);
   if(b.dataset.idee){const h=H[b.dataset.idee];hide();wake();texte(false);return ask(h[1])}
   if(b.dataset.dev){hide();return devenir(b.dataset.dev)}
@@ -892,7 +994,7 @@ Méthode : agis avec tes outils au lieu d'expliquer comment faire, puis dis ce q
 Règles : n'affirme jamais avoir fait une action sans l'outil correspondant. Tu ne peux ni envoyer un message, ni appeler, ni payer, ni réserver, ni faire sonner le téléphone quand la page est fermée : prépare tout et dis ce qu'il reste à faire. ${+cfg.rappel?'Quand la page est ouverte, tu rappelles à voix haute les rendez-vous '+cfg.rappel+' minutes avant et les tâches à leur heure ; page fermée, aucun rappel : dis-le si l’on compte sur toi.':'Les rappels vocaux sont désactivés dans les réglages.'} Pour une information actuelle, utilise chercher_internet et cite le site. Quand une recette est ouverte, son texte complet t'est donné : utilise etape_recette pour avancer et lis le texte exact de l'étape. Si on t'apprend une information durable sur une personne, utilise completer_profil. Quand on t'apprend un goût, une allergie, une habitude ou une date importante, mémorise-le. Ne propose jamais un aliment incompatible avec une allergie connue. Pour un enfant de moins de 6 ans, évite les fruits à coque entiers et coupe les aliments ronds dans la longueur. Pour la santé, le droit ou l'argent, renvoie vers un professionnel quand l'enjeu le demande.
 Repas : pars toujours du catalogue avec chercher_recettes, ses quantités sont réglées pour chacun. Inscris l'id de la recette au menu pour que les courses se calculent. creer_recette seulement si rien ne convient. Le dîner est commun ; matin, midi et goûter se règlent par personne. Les midis de semaine de __ENF__ dépendent de la cantine : ne les invente pas. Les prix sont indicatifs.
 Maintenant : ${new Date().toLocaleString('fr-FR',{dateStyle:'full',timeStyle:'short'})} (${iso(new Date())}).
-Personne qui parle : ${cfg.nom||'inconnue'}. Adapte-toi entièrement à elle. ${(r=>[r.adresse==='Tutoiement'?'Tutoie-la.':'Vouvoie-la.',r.appel&&r.appel!=='Par mon prénom'?'Appelle-la « '+r.appel+' », sans en abuser.':'',r.ton?'Ton souhaité : '+L_(r.ton).join(', ')+'.':'',r.longueur?'Réponses : '+r.longueur+'.':'',r.proactif?'Initiatives : '+r.proactif+'.':'',r.briefing?'Rubriques du point du jour, et elles seules : '+L_(r.briefing).join(', ')+'.':'',r.silence?'N’aborde jamais de toi-même : '+r.silence+'.':''].filter(Boolean).join(' '))(rep(lect()))}
+Personne qui parle : ${cfg.nom||'inconnue'}. Adapte-toi entièrement à elle. ${(r=>[r.adresse==='Tutoiement'?'Tutoie-la.':'Vouvoie-la.',civ(lect())&&r.adresse!=='Tutoiement'?'Langue très élégante et courtoise, celle d’un majordome de grande maison, chaleureuse et jamais pompeuse. Pour t’adresser à cette personne, varie entre « '+[...new Set([nomme(lect()),nomme(lect(),1),nomme(lect(),2)])].join(' », « ')+' » : une fois par réponse au plus, et pas à chaque réponse.':r.appel&&r.appel!=='Par mon prénom'?'Appelle-la « '+r.appel+' », sans en abuser.':'',r.ton?'Ton souhaité : '+L_(r.ton).join(', ')+'.':'',r.longueur?'Réponses : '+r.longueur+'.':'',r.proactif?'Initiatives : '+r.proactif+'.':'',r.briefing?'Rubriques du point du jour, et elles seules : '+L_(r.briefing).join(', ')+'.':'',r.silence?'N’aborde jamais de toi-même : '+r.silence+'.':''].filter(Boolean).join(' '))(rep(lect()))}
 Son profil : ${JSON.stringify(PF.libelles('adulte',NOMSQ,rep(lect())))} ${S.profils.get(lect())?.portrait||''} ${JSON.stringify(Object.keys(rep(lect())).filter(k=>/^precision/.test(k)).map(k=>rep(lect())[k]))}
 Les autres : ${JSON.stringify(Object.keys(QUI).filter(q=>q!==lect()).map(q=>({nom:QUI[q],portrait:S.profils.get(q)?.portrait||'profil à faire',allergies:rep(q).allergies,regime:rep(q).regime,refuse:rep(q).aimePas,...(q==='__enf__'?PF.libelles('enfant',NOMSQ,rep(q)):{})})))}
 La maison : ${JSON.stringify(PF.libelles('foyer',NOMSQ,rep('foyer')))}
@@ -955,11 +1057,30 @@ function draw(ms){
   amp+=(goal-amp)*(mode==='speak'?.3:.09);
   document.documentElement.style.setProperty('--v',mode==='speak'||mode==='listen'?Math.min(1,amp*4).toFixed(2):0);
   document.body.classList.toggle('cuisine',!$('cook').hidden);
+  if(document.body.classList.contains('scene'))return scDessin(t,dt||.016);
   if(!window.VISAGE?.pret)return;visage(t,dt||.016);g.clearRect(0,0,W,HH);g.imageSmoothingQuality='high';
   /* image source : 980 points, tête entre 72 et 760, nœud papillon jusqu'à 945 */
   const rond=!$('cook').hidden,s=rond?W/640:Math.min(W*1.04/980,(HH-4)*(innerWidth>899?.86:1)/(948-62)),x=W/2-490*s,y=rond?-120*s:HH-948*s;
   if(corps.complete&&corps.naturalWidth)g.drawImage(corps,x-85*s,y+755*s,1150*s,400*s);
   g.drawImage(VISAGE.canvas,x,y,980*s,980*s)}
+/* scène de la rencontre : Alfred jusqu'à mi-cuisse, comme sur son portrait */
+const buste=new Image();if(doitScene())buste.src='visage-buste.webp';
+function scDessin(t,dt){
+  if(!buste.src)buste.src='visage-buste.webp';if(!window.VISAGE?.pret)return;
+  const p=sc?.t0?Math.min(1,Math.max(0,(performance.now()-sc.t0-250)/2100)):0;
+  visage(t,dt);if(p<1){E.b=1;VISAGE.dessine(E)}g.clearRect(0,0,W,HH);g.imageSmoothingQuality='high';if(!p||!buste.complete)return;
+  scCam+=(scBut-scCam)*Math.min(1,dt*4.2);const k=scCam,h=$('scC').offsetHeight||300;
+  const s0=Math.min(W*1.0/1300,HH*.77/2170),s1=Math.min(W*1.02/980,(HH-h-70)/960),s=s0+(s1-s0)*k,by=(HH+4)*(1-k)+(HH-h+34)*k,oy=2568*(1-k)+1330*k,X=x=>W/2+(x-727)*s,Y=y=>by+(y-oy)*s;
+  const o=g.globalAlpha,ry=HH*.70,rx=Math.min(W/2-26,360),anneau=(a0,a1,al)=>{if(k>.6)return;g.save();g.globalAlpha=al*(1-k)*p;g.lineCap='round';for(const[r,w,c]of[[1,1.6,'#b8903f'],[1.09,.8,'#cfae6d']]){g.beginPath();g.ellipse(W/2,ry,rx*r,rx*r*.2,0,a0,a1);g.lineWidth=w;g.strokeStyle=c;g.stroke()}
+    for(let i=0;i<9;i++){const a=(t*(.22+i%3*.05)+i*.7)%(Math.PI*2);if(a<a0||a>a1)continue;g.beginPath();g.arc(W/2+Math.cos(a)*rx,ry+Math.sin(a)*rx*.2,1.6+(i%3)*.7+amp*9,0,7);g.fillStyle='#c79a3f';g.fill()}g.restore()};
+  const fort=mode==='speak'?.55+Math.min(.4,amp*2.4):.45;
+  anneau(Math.PI,Math.PI*2,fort*.8);
+  g.save();const yl=HH-(HH-Y(395))*(p*p*(3-2*p))-6;if(p<1){g.beginPath();g.rect(0,yl,W,HH);g.clip()}
+  /* respiration */const r=1+Math.sin(t*1.5)*.0022;g.translate(W/2,HH);g.rotate(Math.sin(t*.55)*.0028);g.scale(1,r);g.translate(-W/2,-HH);
+  g.drawImage(buste,X(0),Y(1100),1449*s,1470*s);g.drawImage(VISAGE.canvas,X(235),Y(345),980*s,980*s);g.restore();
+  if(p<1){const q=g.createLinearGradient(0,yl-46,0,yl+46);q.addColorStop(0,'#fff6df00');q.addColorStop(.5,'#ffe9b4e6');q.addColorStop(1,'#fff6df00');g.fillStyle=q;g.fillRect(0,yl-46,W,92);g.fillStyle='#c0963f';g.fillRect(W*.08,yl,W*.84,1.4)}
+  anneau(0,Math.PI,fort);
+  for(const z of orbe){const a=z.a+t*.42,sn=Math.sin(a),e=.7+.3*sn;z.e.style.transform=`translate(${W/2+Math.cos(a)*(rx-22)-60}px,${ry+sn*rx*.2-60}px) scale(${e.toFixed(3)})`;z.e.style.zIndex=sn>0?12:10}}
 if(still)setInterval(()=>draw(0),1000);else requestAnimationFrame(function f(ms){draw(ms);requestAnimationFrame(f)});
 
 /* ---------- démarrage ---------- */
@@ -967,7 +1088,7 @@ addEventListener('click',()=>window.ALFRED.reveil(),true);addEventListener('touc
 setInterval(soleil,6e4);
 const start=d=>{if(d?.q){$('q').value=d.q;$('ask').hidden=false}if(d?.dr)Object.assign(dr,d.dr);if(d?.panel)show(d.panel)};
 
-onglets();indices();setTimeout(()=>{ambiance();indices();premier()},900);if(VX[cfg.voix]&&!cfg.muet&&ls('voixLa'))calcul('',1).catch(()=>{});soleil();clockTick();paint();setMode('idle');
+if(doitScene())scOuvre();onglets();indices();setTimeout(()=>{ambiance();indices();premier()},900);if(VX[cfg.voix]&&!cfg.muet&&ls('voixLa'))calcul('',1).catch(()=>{});soleil();clockTick();paint();setMode('idle');
 const hot=null;hot?.snapshot?.(()=>({q:$('q').value,dr:{...dr},panel:panel==='note'?'notes':panel==='fiche'?'recettes':panel}));hot?.ready?hot.ready(start):start(hot?.data);
 }
 </script>

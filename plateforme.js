@@ -55,7 +55,7 @@ async function sample(entree,o={}){
   return{text:texte,truncated:false,...(o.webSearch?{sources:[...sources].map(([url,title])=>({url,title}))}:{})}}
 sample.limits=async()=>({maxPromptBytes:262144,tools:{maxCount:32},webSearch:{maxSearches:3}});
 /* ---------- voix ElevenLabs ---------- */
-let ctx,ana,buf=new Uint8Array(256),jeu=0,srcs=new Set(),fin=null;const garde=new Map();
+let ctx,ana,buf=new Uint8Array(256),jeu=0,srcs=new Set(),fin=null;const garde=new Map(),vol=new Map();
 const reveil=()=>{try{ctx??=new(window.AudioContext||window.webkitAudioContext)();if(!ana){ana=ctx.createAnalyser();ana.fftSize=512;ana.connect(ctx.destination)}ctx.resume()}catch{}};
 addEventListener('click',reveil,true);addEventListener('touchend',reveil,true);
 const session=t=>{try{if(navigator.audioSession)navigator.audioSession.type=t}catch{}};
@@ -65,7 +65,7 @@ function estime(t,a){const x=a.getChannelData(0),h=Math.round(a.sampleRate*.02),
   const m=Math.max(...E)*.06,on=[];E.forEach((e,i)=>{if(e>m)on.push(i*.02)});const c=[...t],w=c.map(q=>/[a-zà-ÿœ]/i.test(q)?1:/\d/.test(q)?3:.15),W=w.reduce((s,q)=>s+q,0);let k=0;const d=[],f=[],at=q=>on[Math.min(on.length-1,Math.max(0,Math.floor(q*on.length)))]||0;
   for(const q of w){d.push(at(k/W));k+=q;f.push(at(k/W))}return{c,d,f}}
 async function audio(texte,rate,signal,avant){
-  const K=cles(),v=K.voix,m=lire('modeleVoix','eleven_v4_turbo'),id=[v,m,rate,texte].join('|');if(garde.has(id))return garde.get(id);
+  const K=cles(),v=K.voix,m=lire('modeleVoix','eleven_v4_turbo'),id=[v,m,rate,texte].join('|');if(garde.has(id))return garde.get(id);if(signal&&vol.has(id))return vol.get(id);
   if(!K.eleven||!v)throw erreur('cle_voix','clé ou voix ElevenLabs absente');
   const url='https://api.elevenlabs.io/v1/text-to-speech/'+encodeURIComponent(v)+'?output_format=mp3_44100_128';
   const cache=await caches?.open('alfred-voix').catch(()=>null),req='https://voix.local/'+encodeURIComponent(id);
@@ -80,11 +80,14 @@ async function audio(texte,rate,signal,avant){
     plus(0,texte.length);if(texte.length<70){cache?.put(req,new Response(b.slice(0))).catch(()=>{});if(al)cache?.put(req+'/lettres',new Response(JSON.stringify(al))).catch(()=>{})}}
   const a=await ctx.decodeAudioData(b);try{const l=al||estime(texte,a);a.levres=window.VISAGE?.phonemes(l.c,l.d,l.f)}catch{}garde.set(id,a);if(garde.size>40)garde.delete(garde.keys().next().value);return a}
 let abandon=null;
+const coupe=t=>{const P=String(t).replace(/\s+/g,' ').trim().match(/[^.!?…]+[.!?…]*\s*/g)||[t];let un=P.shift();while(P.length&&un.length<40)un+=P.shift();return[un.trim(),P.join('').trim()].filter(Boolean)};
 const tts={
+  /* prépare une phrase à l'avance, pour enchaîner sans silence */
+  async prepare(t,o={}){try{reveil();const L=coupe(t);for(let i=0;i<L.length;i++){const id=[cles().voix,lire('modeleVoix','eleven_v4_turbo'),+o.rate||1,L[i]].join('|');if(garde.has(id)||vol.has(id))continue;const f=audio(L[i],+o.rate||1,undefined,i?L[0]:'');vol.set(id,f);await f.finally(()=>vol.delete(id))}}catch{}},
   async speak(texte,o={}){
     const no=++jeu;arret();reveil();abandon=new AbortController();const sg=abandon.signal,rate=+o.rate||1;
     /* la première phrase part seule, la suite se prépare pendant qu'elle est dite */
-    const P=String(texte).replace(/\s+/g,' ').trim().match(/[^.!?…]+[.!?…]*\s*/g)||[texte];let un=P.shift();while(P.length&&un.length<40)un+=P.shift();const L=[un.trim(),P.join('').trim()].filter(Boolean);
+    const L=coupe(texte);
     const F=L.map((t,i)=>audio(t,rate,sg,i?L[0]:''));F.forEach(f=>f.catch(()=>{}));let quand=0;const fins=[];
     for(const f of F){const a=await f;if(no!==jeu)throw erreur('stopped','remplacé');
       if(ctx.state!=='running'){await Promise.race([ctx.resume(),new Promise(r=>setTimeout(r,700))]);if(ctx.state!=='running')throw erreur('no_gesture','son bloqué')}
