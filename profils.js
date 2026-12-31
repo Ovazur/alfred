@@ -42,7 +42,7 @@ const adulte=[
  {id:'briefing',t:'multi',q:'Que voulez-vous trouver dans votre point du jour ?',o:['Météo','Agenda','Repas','À faire','Une idée avec l’enfant','Une actualité','Un mot d’encouragement','Une idée pour souffler']},
  {id:'rappel',t:'choix',q:'Combien de temps avant un rendez-vous dois-je vous prévenir ?',o:['5 minutes','15 minutes','30 minutes','1 heure','Jamais']},
  {id:'debit',t:'choix',q:'Ma voix doit être plutôt…',o:['Posée','Naturelle','Plus vive']},
- {id:'ambiance',t:'choix',q:'Quelle ambiance pour votre écran ?',o:['Azur','Émeraude','Or','Rose','Violet']},
+ {id:'ambiance',t:'choix',q:'Quelle couleur vous ressemble ? Je la porterai pour vous.',o:['Bordeaux','Azur','Émeraude','Or','Rose','Violet']},
  {id:'silence',t:'texte',q:'Dernière question sur vous : y a-t-il un sujet que je ne dois jamais aborder de moi-même ?'}];
 const enfant=c=>[
  {s:'Faisons connaissance',id:'surnom',t:'texte',q:'Parlons de '+c.enf+'. A-t-il ou elle un surnom à la maison ?'},

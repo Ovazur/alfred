@@ -3,7 +3,7 @@ window.VISAGE=(()=>{
 const VOY='aeiouyàâäéèêëîïôöùûüœæ';
 const T=980,D=window.VISAGE_D,cv=document.createElement('canvas');cv.width=cv.height=T;
 const o={pret:false,canvas:cv,dessine(){},phonemes,instant};
-const gl=D&&cv.getContext('webgl',{premultipliedAlpha:false,preserveDrawingBuffer:true,antialias:false,alpha:false});if(!gl)return o;
+const gl=D&&cv.getContext('webgl',{premultipliedAlpha:false,preserveDrawingBuffer:true,antialias:false,alpha:true});if(!gl)return o;
 const oct=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0)),M=new Uint16Array(oct(D.m).buffer),NF=D.formes.length,LI=D.bandes*4,CO=D.cols,NS=LI*CO;
 const MV=`attribute vec2 p;attribute vec4 a,b;attribute vec2 k;uniform float s;varying vec4 va,vb;varying vec2 vk;void main(){va=a;vb=b;vk=k;gl_Position=vec4((p-vec2(235.,345.))/490.-1.,0.,1.);}`;
 const MF=`precision highp float;uniform sampler2D t0,t1;uniform vec4 w,cx,cy;varying vec4 va,vb;varying vec2 vk;
@@ -11,7 +11,7 @@ vec3 mine(vec2 q,float x,float y){return x<-.5?texture2D(t0,(q-vec2(235.,345.))/
 void main(){vec4 z=w;z*=vk.x>.5?step(-.5,cx):vec4(1.);float n=dot(z,vec4(1.));if(n<.001)discard;z/=n;
  vec3 c=mine(va.xy,cx.x,cy.x)*z.x+mine(va.zw,cx.y,cy.y)*z.y+mine(vb.xy,cx.z,cy.z)*z.z+mine(vb.zw,cx.w,cy.w)*z.w;gl_FragColor=vec4(c,vk.y);}`;
 const FV='attribute vec2 p;varying vec2 v;uniform float fl;void main(){v=vec2(p.x*.5+.5,.5-p.y*.5*fl)*980.;gl_Position=vec4(p,0.,1.);}';
-const FF=`precision highp float;varying vec2 v;uniform sampler2D t0,t1,t2;uniform float e0,e1,et,b,ti,tu,re;
+const FF=`precision highp float;varying vec2 v;uniform sampler2D t0,t1,t2,t4;uniform float e0,e1,et,b,ti,tu,re;
 vec2 flux(vec2 q,float e){if(e<-.5||e>4.5)return vec2(0.);vec2 g=clamp((q-vec2(500.,560.))/vec2(450.,310.),0.,1.);vec2 uv=vec2(.5+g.x*45.,.5+g.y*31.+32.*e)/vec2(46.,160.);return(texture2D(t2,uv).rg*255.-128.)/4.;}
 vec3 haut(vec2 q,float e){if(e<-.5)return texture2D(t0,(q-vec2(235.,345.))/980.).rgb;vec2 c=vec2(mod(e,4.)*450.,550.+floor(e/4.)*310.);return texture2D(t1,(c+clamp(q-vec2(500.,560.),vec2(.6),vec2(449.4,309.4)))/vec2(1800.,1170.)).rgb;}
 void oeil(vec2 p,float cx,inout vec3 c){float u=(p.x-cx)/47.;if(abs(u)>1.||p.y<738.||p.y>822.)return;float q=min(1.,u*u*1.15),h=752.+34.*q,f=798.-5.*q,pli=min(h-2.,742.+40.*q),lid=mix(h,f,b),bord=1.-smoothstep(.84,1.,abs(u));
@@ -24,7 +24,7 @@ void main(){vec2 p=v;float tete=1.-smoothstep(700.,900.,p.y);vec2 n=vec2(490.,79
  if(p.x>502.&&p.x<948.&&p.y>562.&&p.y<868.){float m=smoothstep(502.,528.,p.x)*(1.-smoothstep(922.,948.,p.x))*smoothstep(562.,585.,p.y)*(1.-smoothstep(838.,868.,p.y));
   vec3 u=c;if(e0>-.5||e1>-.5){vec2 z=p;for(int i=0;i<3;i++)z=p-mix(flux(z,e0),flux(z,e1),et);u=mix(haut(z+flux(z,e0),e0),haut(z+flux(z,e1),e1),et);}
   if(b>.01){oeil(p,634.,u);oeil(p,818.,u);}c=mix(c,u,m);}
- gl_FragColor=vec4(c,1.);}`;
+ float al=texture2D(t4,(p-vec2(235.,345.))/980.).r,mv=smoothstep(8.,26.,(c.b-c.r)*255.)*(1.-smoothstep(52.,80.,max(c.r,max(c.g,c.b))*255.));if(p.y<1040.)al*=1.-mv*step(al,.999);gl_FragColor=vec4(c,al);}`;
 const prog=(a,b)=>{const P=gl.createProgram();for(const[k,s]of[[gl.VERTEX_SHADER,a],[gl.FRAGMENT_SHADER,b]]){const x=gl.createShader(k);gl.shaderSource(x,s);gl.compileShader(x);if(!gl.getShaderParameter(x,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(x));gl.attachShader(P,x)}gl.linkProgram(P);if(!gl.getProgramParameter(P,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(P));
   const u={},at={};for(let i=0,n=gl.getProgramParameter(P,gl.ACTIVE_UNIFORMS);i<n;i++){const x=gl.getActiveUniform(P,i).name;u[x]=gl.getUniformLocation(P,x)}for(let i=0,n=gl.getProgramParameter(P,gl.ACTIVE_ATTRIBUTES);i<n;i++){const x=gl.getActiveAttrib(P,i).name;at[x]=gl.getAttribLocation(P,x)}return{P,u,at}};
 let A,B;try{A=prog(MV,MF);B=prog(FV,FF)}catch(e){console.warn('Visage :',e.message);return o}
@@ -40,8 +40,8 @@ const G=(f,i)=>{const k=(f*NS+i)*2;return[500+M[k]/64,870+M[k+1]/64]};
 const P9=new Float32Array(NF*NS*2);for(let f=0;f<NF;f++)for(let i=0;i<NS;i++){const g=G(f,i);P9[(f*NS+i)*2]=g[0];P9[(f*NS+i)*2+1]=g[1]}
 let fb,cible;
 const charge=s=>new Promise((ok,ko)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=ko;i.src=s});
-Promise.all([charge('visage.webp'),charge('visage-mines.webp')]).then(([a,b])=>{
-  o.t0=tex(0,a);tex(1,b);tex(2,oct(D.f),46,160);cible=tex(3,null,T,T);fb=gl.createFramebuffer();gl.bindFramebuffer(gl.FRAMEBUFFER,fb);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,cible,0);o.pret=true;o.dessine({})}).catch(()=>{});
+Promise.all([charge('visage.webp'),charge('visage-mines.webp'),charge('visage-forme.png')]).then(([a,b,f])=>{
+  o.t0=tex(0,a);tex(1,b);tex(4,f);tex(2,oct(D.f),46,160);cible=tex(3,null,T,T);fb=gl.createFramebuffer();gl.bindFramebuffer(gl.FRAMEBUFFER,fb);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,cible,0);o.pret=true;o.dessine({})}).catch(()=>{});
 cv.addEventListener('webglcontextlost',()=>{o.pret=false});
 const IB=3*4*CO;/* début des rangées de l'intérieur */
 o.dessine=e=>{if(!o.pret)return;
@@ -54,7 +54,7 @@ o.dessine=e=>{if(!o.pret)return;
   for(let c=0;c<CO;c++){const h=12*CO+c,b=15*CO+c,ouv=X[b*S+1]-X[h*S+1];for(let n=1;n<4;n++){const k=L[n][0]*NS*2,y0=P9[k+h*2+1],g=P9[k+b*2+1]-y0,s=g>.1?Math.min(1,ouv/g):1;for(let r=13;r<16;r++)X[(r*CO+c)*S+3+n*2]=y0+(r-12)/3*g*s}}
   gl.bindFramebuffer(gl.FRAMEBUFFER,fb);gl.viewport(0,0,T,T);gl.disable(gl.BLEND);
   gl.useProgram(B.P);gl.bindBuffer(gl.ARRAY_BUFFER,plein);for(let i=0;i<4;i++)gl.disableVertexAttribArray(i);gl.enableVertexAttribArray(B.at.p);gl.vertexAttribPointer(B.at.p,2,gl.FLOAT,false,0,0);
-  const U=B.u;gl.uniform1i(U.t0,0);gl.uniform1i(U.t1,1);gl.uniform1i(U.t2,2);gl.uniform1f(U.fl,-1);for(const k of['b','ti','tu','re','et'])gl.uniform1f(U[k],0);gl.uniform1f(U.e0,-1);gl.uniform1f(U.e1,-1);gl.drawArrays(gl.TRIANGLES,0,3);
+  const U=B.u;gl.uniform1i(U.t0,0);gl.uniform1i(U.t1,1);gl.uniform1i(U.t2,2);gl.uniform1i(U.t4,4);gl.uniform1f(U.fl,-1);for(const k of['b','ti','tu','re','et'])gl.uniform1f(U[k],0);gl.uniform1f(U.e0,-1);gl.uniform1f(U.e1,-1);gl.drawArrays(gl.TRIANGLES,0,3);
   gl.useProgram(A.P);gl.bindBuffer(gl.ARRAY_BUFFER,vb);gl.bufferData(gl.ARRAY_BUFFER,X,gl.DYNAMIC_DRAW);gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,ib);
   for(const[k,n,d]of[['p',2,0],['a',4,2],['b',4,6],['k',2,10]]){gl.enableVertexAttribArray(A.at[k]);gl.vertexAttribPointer(A.at[k],n,gl.FLOAT,false,S*4,d*4)}
   gl.uniform1i(A.u.t0,0);gl.uniform1i(A.u.t1,1);gl.uniform4f(A.u.w,...L.map(x=>x[1]));gl.uniform4f(A.u.cx,...L.map(x=>x[0]?((x[0]-1)%4)*450:-1));gl.uniform4f(A.u.cy,...L.map(x=>x[0]?Math.floor((x[0]-1)/4)*275:0));
