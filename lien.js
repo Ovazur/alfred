@@ -8,8 +8,8 @@ const sha=s=>crypto.subtle.digest('SHA-256',te.encode(s));
 let L=lire('lien',null),K=null,sale=lire('lien.sale',{}),tps=lire('lien.tps',{}),enCours=null,etat=L?'attente':'',vu=0,prog={};
 const sauve=()=>{ecrire('lien',L);ecrire('lien.sale',sale);ecrire('lien.tps',tps)};
 /* ce qui est partagé : jamais les notes, la mémoire d'Alfred, les clés, ni les réponses de santé */
-const COLS=['menu','courses','stock','recettes','taches','agenda','favoris','reglages','profils'],REG=['budget','notif'],PRIVE=/^(sante|silence|precision.*)$/;
-const partage=p=>{const[c,id]=p.split('/');return COLS.includes(c)&&(c!=='reglages'||REG.includes(id))};
+const COLS=['menu','courses','stock','recettes','taches','agenda','favoris','reglages','preparations','profils'],REG=['budget','notif'],PRIVE=/^(sante|silence|precision.*)$/;
+const partage=p=>{const[c,id]=p.split('/');return COLS.includes(c)&&(c!=='reglages'||REG.includes(id)||/^dispo-[a-z0-9]+$/.test(id))};
 const trie=(r,garde)=>Object.fromEntries(Object.entries(r||{}).filter(([k])=>PRIVE.test(k)===garde));
 const sortant=(c,v)=>{if(c!=='profils'||!v)return v;const{portrait,idees,...x}=v;return{...x,rep:trie(v.rep,false)}};
 const entrant=(c,id,v)=>{if(c!=='profils'||!v)return v;const ici=A.brut(c)[id]||{};return{...v,...(ici.portrait?{portrait:ici.portrait}:{}),...(ici.idees?{idees:ici.idees}:{}),rep:{...v.rep,...trie(ici.rep,true)}}};

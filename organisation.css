@@ -1,0 +1,21 @@
+/* Démarches et relais, dans les panneaux Maison et À faire. */
+.orgCarte{display:grid;gap:6px;min-width:0;width:100%;margin:12px 0;padding:16px;background:var(--carte);color:var(--encre);border:1px solid var(--trait);border-radius:18px;text-align:left;overflow-wrap:anywhere}
+.orgCarte strong{font-size:18px;line-height:1.26}
+.orgCarte small,.orgInfo,.orgDispo small{font-size:14px;line-height:1.42;font-weight:400;color:var(--doux)}
+.orgCarte .orgStatut,#body .orgStatut{color:var(--ton);font-weight:600}
+.orgCarte .late,.orgEffacer{color:var(--alerte)}
+.orgActions{display:flex;gap:9px;flex-wrap:wrap}
+.orgActions button{flex:1 1 98px}
+.orgCarte button,.org>button,#rvDoc{min-height:44px;margin:6px 0 0;width:100%;white-space:normal}
+.orgDispo{margin:14px 0;gap:5px}
+.orgDispo label,.org.set label,.org .plan,.org .plan input{min-width:0}
+.org .plan{grid-template-columns:repeat(2,minmax(0,1fr))}
+.org .plan input{max-width:100%;padding-inline:6px}
+.org textarea{line-height:1.4;min-height:5em;resize:vertical}
+.orgInfo{margin:0 0 8px;display:block}
+.org p.orgInfo{margin:12px 0}
+.orgLien{position:relative;padding-right:32px;font-weight:400}
+.orgLien::after{content:"";position:absolute;top:calc(50% - 5px);right:18px;width:8px;height:8px;border-block-start:2px solid var(--ton);border-inline-end:2px solid var(--ton);transform:rotate(45deg)}
+#orgPhoto[hidden]{display:none}
+#revue .orgInfo{margin:12px 0 0}
+@media(max-width:350px){.org .plan{grid-template-columns:1fr}}

@@ -1,0 +1,40 @@
+/* Garde-manger et dépenses */
+.reserveCarte{background:var(--carte);border-radius:18px;padding:16px;margin-bottom:16px;font-size:16px}
+.reserveChiffres,.reserveOutils{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.reserveChiffres{font-size:14px;color:var(--doux);line-height:1.35}
+.reserveChiffres b{display:block;color:var(--encre);font-size:21px;letter-spacing:-.02em;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.reserveCarte p{margin-top:8px}
+.reserveCarte small,.reserveInfo,#reserveDialogue p,#reserveDialogue small{font-size:15px;display:block;color:var(--doux);margin-top:6px;line-height:1.4}
+.reserveOutils{margin-top:14px}
+.reserveOutils button{font-size:15px;font-weight:600;background:var(--creux);padding:9px}
+.reserveImage{object-fit:cover;border-radius:12px;background:var(--creux);margin-block:10px}
+.reserveInfo{margin:10px 0 16px}
+#reserveDialogue{background:var(--carte);color:var(--encre);border:0;border-radius:24px;padding:0;width:min(calc(100vw - 28px),440px);max-width:100%;max-height:92vh;max-height:92dvh;box-shadow:0 12px 40px #18070926;overflow:hidden}
+#reserveDialogue::backdrop{background:#1d171978;-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
+#reserveDialogue form{margin:0;display:grid;grid-template-rows:auto minmax(0,1fr) auto;max-height:90vh;max-height:90dvh}
+#reserveDialogue header{display:flex;align-items:center;justify-content:space-between;gap:4px;padding:14px 14px 8px 20px}
+#reserveDialogue h2{font-size:21px;font-weight:700;letter-spacing:-.03em}
+#reserveDialogue .rond{font-size:25px;background:var(--creux)}
+#reserveDialogue section{padding:10px 20px;overflow:auto;overscroll-behavior:contain;overflow-wrap:anywhere}
+#reserveDialogue label{display:block;font-size:16px;font-weight:600;margin-top:16px}
+#reserveDialogue label:first-child{margin-top:0}
+#reserveDialogue input{margin-top:5px;font-weight:400;background:var(--fond)}
+#reserveDialogue input[type=date]{-webkit-appearance:none;text-align:left;min-width:0;max-width:100%}
+#reserveDialogue .reservePart{display:flex;align-items:center;gap:12px;min-height:44px;margin:6px 0 0;padding:10px 0}
+#reserveDialogue .reservePart+.reservePart,#reserveDialogue li+li{border-top:1px solid var(--trait)}
+#reserveDialogue .reservePart small{font-weight:400;margin:0}
+#reserveDialogue input[type=checkbox]{width:24px;height:24px;min-height:24px;flex-shrink:0;margin:0;padding:0;accent-color:var(--plein)}
+#reserveDialogue h3{margin:14px 0 4px;font-size:17px}
+#reserveDialogue li{display:flex;justify-content:space-between;align-items:baseline;gap:8px;padding:7px 0;font-size:16px}
+#reserveDialogue li b{font-size:15px;white-space:nowrap;font-variant-numeric:tabular-nums}
+#reserveDialogue footer{padding:12px 20px 20px}
+#reserveDialogue [role=alert]{color:var(--alerte);margin:0 0 10px}
+#reserveDialogue .solid{width:100%;min-height:48px}
+#reserveDialogue button:disabled{opacity:.55}
+@media (max-width:355px){.reserveChiffres b{font-size:18px}.reserveCarte{padding:13px}}
+.reserveOutils button.solid{background:var(--plein);color:#fff}
+.reserveHistorique{margin-top:8px}
+.reserveHistorique summary{font-size:15px;cursor:pointer;color:var(--ton);font-weight:600;min-height:44px;padding:12px 0}
+.reserveHistorique button{display:flex;align-items:center;justify-content:space-between;width:100%;border-radius:0;border-top:1px solid var(--trait);padding:8px 0}
+.reserveHistorique b{font-size:15px;font-variant-numeric:tabular-nums}
+.reserveSuppr{font-size:15px;color:var(--alerte);margin-top:10px;padding:0}

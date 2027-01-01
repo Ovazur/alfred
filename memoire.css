@@ -1,0 +1,30 @@
+/* Mémoire locale et retours sur le repas */
+.mem{overflow-wrap:anywhere;line-height:1.4;min-width:0}
+.mem h2{font-size:25px;line-height:1.14;letter-spacing:-.02em;margin:8px 0}
+#body .fiche .mem h3{margin-top:24px}
+.mem-ici{display:flex;align-items:center;gap:6px;color:var(--ton);font-weight:600;font-size:15px}
+.mem-ici svg{width:18px;height:18px}
+.mem-carte{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;background:var(--carte);border-radius:18px;padding:16px;margin:12px 0;min-width:0;border:0}
+.mem-carte strong{font-size:18px;font-weight:650}
+.mem-carte small{font-size:15px;color:var(--doux)}
+.mem-texte{white-space:pre-wrap}
+.mem p,.fiche .mem p{margin:0;color:var(--doux);font-size:15px}
+.mem fieldset{margin:20px 0 0;padding-top:8px}
+.mem legend{background:var(--carte);border-radius:12px;font-weight:650;padding:4px 10px;margin-left:-6px}
+.mem label{display:block;min-width:0;font-size:16px}
+.mem input:not([type=checkbox]),.mem textarea{display:block;margin-top:6px;max-width:100%}
+.mem select{min-width:0;max-width:100%;font-size:16px}
+.mem label.mem-check,.mem label.mem-min{display:flex;gap:10px;align-items:center;min-height:44px}
+.mem-min{margin:16px 0 6px}
+.mem-min input[type=number]{margin:0;width:78px;text-align:center;padding:8px}
+.mem-check input{margin:0}
+.mem-gouts{display:flex;background:var(--creux);padding:3px;gap:2px;border-radius:14px}
+.mem-gouts button{flex:1 1 0;min-width:0;font-weight:600;font-size:15px;line-height:1.18;padding:6px 3px}
+.mem-gouts button:last-child{flex-grow:1.3}
+.mem-gouts button[aria-pressed=true]{background:var(--plein);color:#fff}
+.mem-actions{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap}
+.mem-actions button{flex:1 1 auto;padding:10px 12px}
+.mem-danger{color:var(--alerte);font-size:16px;font-weight:600}
+.mem-pied{margin:12px 0 0}
+.mem-pied button{width:100%;min-height:52px}
+.mem>.mem-danger{width:100%;margin-top:8px}

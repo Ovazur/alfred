@@ -1,0 +1,53 @@
+/* La carte d’accueil laisse le visage et les commandes vocales libres. */
+#bilanJour{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(var(--nav) + 52px);z-index:4;
+  width:max-content;max-width:calc(100vw - 44px);display:flex;align-items:center;gap:22px;text-align:left;
+  background:color-mix(in srgb,var(--carte) 93%,transparent);border:1px solid var(--trait);
+  box-shadow:0 6px 26px #33162026;border-radius:22px;padding:11px 18px;font-size:16px;font-weight:650;line-height:1.2;
+  -webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px)}
+#bilanJour small{display:block;color:var(--doux);font-size:14px;font-weight:450;margin-top:3px}
+#bilanJour b,.bj-ligne b{font-size:24px;color:var(--ton);font-weight:500;line-height:1}
+#bilanJour[hidden],body:is(.scene,.qz,.idees,.ecrit,.saisie,.montre,.occupe,.revue,.open,.enfant,.cuisine) #bilanJour{display:none}
+@media(min-width:900px){#bilanJour{left:calc(50% - 220px)}}
+#body .bj{line-height:1.34;overflow-wrap:anywhere;padding-bottom:10px}
+#body .bj h2{font-size:25px;line-height:1.15;letter-spacing:-.025em}
+#body .bj h3{margin:19px 0 9px}
+.bj p{font-size:16px;margin:7px 0;color:var(--doux)}
+.bj-haut{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:-8px 0 6px;font-size:15px;color:var(--doux)}
+.bj-haut>span::first-letter{text-transform:uppercase}
+.bj-une,.bj-cadre{border-radius:20px;padding:15px;background:var(--carte);margin:0 0 12px}
+.bj-une{background:linear-gradient(120deg,var(--carte),color-mix(in srgb,var(--carte) 42%,var(--creux)));border:1px solid var(--trait);padding:17px}
+.bj-une p{color:var(--encre);line-height:1.4;margin-bottom:0}
+#body .bj details{margin:5px 0 -7px}
+#body .bj summary,#body .bj details[open] summary{font-size:15px;min-height:40px}
+#body .bj summary::before{content:'＋';margin-right:5px}
+.bj-meteo{font-size:15px;color:var(--ton);margin-top:11px;font-weight:600}
+.bj-meteo small{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:0 0 -10px}
+.bj-meteo a,.bj-meteo .bj-lien{color:var(--doux);font-size:14px}
+.bj-duo,.bj-champs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:10px}
+.bj-duo button{min-height:49px;padding:10px 6px;font-size:16px}
+.bj-lien{font-size:16px;color:var(--ton);font-weight:600;text-align:left;padding:5px 0;min-height:44px}
+.bj-ligne,.bj-recette{display:flex;gap:13px;width:100%;align-items:center;text-align:left;font-size:17px;font-weight:550;padding:10px 0;min-height:50px}
+.bj-ligne>span,.bj-recette>span{min-width:0;flex:1}
+.bj small,.bj-convives{display:block;font-size:14px;color:var(--doux);font-weight:430;margin-top:4px;line-height:1.35}
+.bj-convives{padding:0 0 14px;text-align:right}
+.bj-ligne+.bj-ligne{border-top:1px solid var(--trait)}
+.bj-cadre>.bj-ligne:first-child{padding-top:0}
+.bj-cadre>.bj-ligne:last-child{padding-bottom:0}
+.bj-recette img{width:78px;height:78px;border-radius:15px;object-fit:cover;flex-shrink:0}
+.bj-cadre>.bj-recette:first-child{padding-top:0}
+.bj p.bj-accent{color:var(--ton);font-weight:600;margin:2px 0}
+.bj-cadre>.bj-lien:last-child{margin-bottom:-7px}
+.bj-champs label,.bj-tache{display:block;font-weight:550;min-width:0;font-size:16px;padding:9px 0}
+.bj-tache+.bj-tache{border-top:1px solid var(--trait)}
+.bj-tache select,.bj-champs select,.bj-champs input{width:100%;min-width:0!important;min-height:46px;background:var(--fond);font-size:16px;border:1px solid var(--trait);border-radius:12px;margin:7px 0 0;color:var(--encre);padding:8px}
+.bj-check{display:flex;align-items:center;gap:12px;text-align:left;min-height:48px;color:var(--encre);padding:8px 0;font-weight:500;font-size:16px}
+.bj-gens{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.bj-gens button{border:1px solid var(--trait);border-radius:24px;padding:6px 11px;font-size:15px;min-height:44px}
+.bj-gens button[aria-pressed=true]{color:var(--ton);background:var(--creux);font-weight:600}
+.bj-gens button[aria-pressed=true]::before{content:'✓ ';font-size:13px}
+.bj-recap{display:grid;gap:5px;padding:10px 0 0}
+.bj-recap .solid{min-height:50px;margin-top:10px}
+.bj-recap .solid:disabled{opacity:.5}
+.bj-recap .bj-lien{text-align:center}
+.bj button:focus-visible,#bilanJour:focus-visible{outline:2px solid var(--ton);outline-offset:2px}
+.bj-oral{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:6px 0 -7px}.bj-oral small{max-width:49%;font-size:12px;margin:0;text-align:right}

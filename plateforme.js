@@ -102,7 +102,7 @@ const tts={
 function arret(){abandon?.abort();srcs.forEach(s=>{try{s.onended=null;s.stop()}catch{}});srcs.clear();fin?.();fin=null}
 window.claude={use:async n=>({db,sample,tts})[n]??null};
 /* ---------- installation, sauvegarde ---------- */
-const TOUT=['menu','courses','stock','recettes','taches','memoire','agenda','notes','favoris','reglages','profils'];
+const TOUT=['menu','courses','stock','recettes','taches','memoire','agenda','notes','favoris','reglages','preparations','profils'];
 window.ALFRED={brut:coll,dire:c=>{canal?.postMessage(c);dire(c)},poserBrut:(c,id,v)=>{const o=coll(c);if(v)o[id]=v;else delete o[id];localStorage.setItem(COL+c,JSON.stringify(o))},reveil,lire,ecrire,cles,conso,foyer:()=>lire('foyer',null),
   exporter:()=>JSON.stringify({alfred:1,foyer:lire('foyer',null),voix:cles().voix,donnees:Object.fromEntries(TOUT.map(c=>[c,coll(c)]))},null,1),
   importer(t){const j=JSON.parse(t);if(j.alfred!==1||!j.donnees)throw Error('Ce fichier n’est pas une sauvegarde d’Alfred');if(j.foyer)ecrire('foyer',{...j.foyer,...Object.fromEntries(Object.entries(lire('foyer',{})).filter(([,v])=>v))});if(j.voix)ecrire('cles',{...cles(),voix:j.voix});/* on complète sans effacer : pratique entre deux téléphones */
