@@ -38,15 +38,16 @@ const ranger=async v=>{const d=await new Promise((ok,ko)=>{const r=indexedDB.ope
 const abo=async()=>(await navigator.serviceWorker?.getRegistration?.())?.pushManager?.getSubscription().catch(()=>null);
 const Z=A.lien={
   get etat(){return L?etat:''},get vu(){return vu},get attente(){return Object.keys(sale).length},lie:()=>!!L,marque,synchro,
-  async creer(u){const o=propre(u);L={u:o,s:b64(crypto.getRandomValues(new Uint8Array(32))),id:crypto.randomUUID(),n:0};K=null;try{await post('creer')}catch(e){L=null;throw e.code==='deja_cree'?Error('Ce serveur a déjà un foyer. Demandez une invitation à l’autre téléphone.'):Error('Serveur injoignable. Vérifiez l’adresse.')}
-    sale={};tps={};toutMarquer(Date.now());await synchro()},
+  /* la clé est gardée avant l'envoi : si la réponse se perd, un nouvel essai reprend le même foyer */
+  async creer(u){const o=propre(u),g=lire('lien.garde',null),meme=g?.u===o,s=meme?g.s:b64(crypto.getRandomValues(new Uint8Array(32)));ecrire('lien.garde',{u:o,s});L={u:o,s,id:crypto.randomUUID(),n:0};K=null;try{await post('creer')}catch(e){L=null;throw e.code==='deja_cree'?Error('Ce serveur a déjà un foyer. Demandez une invitation à l’autre téléphone.'):Error('Serveur injoignable. Vérifiez l’adresse.')}
+    sale={};tps={};toutMarquer(meme?1:Date.now());await synchro()},
   invitation:()=>'ALFRED1.'+b64(te.encode(JSON.stringify({u:L.u,s:L.s,f:lire('foyer',null),v:A.cles().voix||''}))),
   async rejoindre(t){const m=String(t).match(/ALFRED1\.([A-Za-z0-9_-]+)/);if(!m)throw Error('Cette invitation est incomplète. Copiez-la en entier.');let j;try{j=JSON.parse(td.decode(db64(m[1])))}catch{throw Error('Cette invitation est illisible.')}
     const av=L;L={u:propre(j.u),s:j.s,id:crypto.randomUUID(),n:0};K=null;try{await post('cle')}catch(e){L=av;K=null;throw Error(e.code==='foyer'||e.code==='aucun_foyer'?'Cette invitation n’est plus valable.':'Serveur injoignable. Vérifiez votre connexion.')}
     if(j.f)ecrire('foyer',j.f);if(j.v&&!A.cles().voix)ecrire('cles',{...A.cles(),voix:j.v});
     /* ce que le foyer a déjà passe devant ce que ce téléphone avait */
     sale={};tps={};toutMarquer(1);await synchro();return true},
-  async delier(){const s=await abo();if(L)await post('oublier',{id:L.id}).catch(()=>{});await s?.unsubscribe().catch(()=>{});await ranger(null).catch(()=>{});L=K=null;sale={};tps={};etat='';for(const k of['lien','lien.sale','lien.tps'])localStorage.removeItem('alfred.'+k)},
+  async delier(){const s=await abo();if(L)ecrire('lien.garde',{u:L.u,s:L.s});if(L)await post('oublier',{id:L.id}).catch(()=>{});await s?.unsubscribe().catch(()=>{});await ranger(null).catch(()=>{});L=K=null;sale={};tps={};etat='';for(const k of['lien','lien.sale','lien.tps'])localStorage.removeItem('alfred.'+k)},
   /* notifications */
   possible:()=>'serviceWorker'in navigator&&'PushManager'in window&&'Notification'in window,
   actif:()=>!!L&&lire('lien.notif',false)&&window.Notification?.permission==='granted',

@@ -102,7 +102,8 @@ export default {
       if (!/^[0-9a-f]{64}$/.test(jeton)) return dit(401, { erreur: 'foyer' });
       const h = await empreinte(jeton);
       /* un seul foyer : le premier téléphone le crée, les suivants ont besoin de son invitation */
-      if (a === 'creer') await env.DB.prepare("INSERT OR IGNORE INTO meta(k,v) VALUES('foyer',?)").bind(h).run();
+      /* un foyer resté vide (création interrompue, clé perdue) peut être recréé ; dès qu'il contient quelque chose, il est verrouillé */
+      if (a === 'creer') await env.DB.prepare("INSERT INTO meta(k,v) VALUES('foyer',?) ON CONFLICT(k) DO UPDATE SET v=excluded.v WHERE NOT EXISTS(SELECT 1 FROM fiches) AND NOT EXISTS(SELECT 1 FROM appareils)").bind(h).run();
       const f = await lire(env, 'foyer');
       if (!f) return dit(404, { erreur: 'aucun_foyer' });
       if (!pareil(f, h)) return dit(a === 'creer' ? 409 : 401, { erreur: a === 'creer' ? 'deja_cree' : 'foyer' });
