@@ -24,16 +24,22 @@ button{font:inherit;font-weight:600;border:0;border-radius:14px;min-height:50px;
 #film{position:absolute;bottom:0;left:50%;transform:translateX(-50%);height:100%;width:min(100%,56.25vh);width:min(100%,56.25dvh);object-fit:contain;object-position:bottom;pointer-events:none}
 #legende{position:absolute;bottom:calc(28px + env(safe-area-inset-bottom));width:min(92%,460px);left:50%;transform:translateX(-50%);color:white;background:#21181aeb;border-radius:18px;padding:14px 18px;font-size:18px;text-wrap:balance}
 #passer{position:absolute;top:calc(10px + env(safe-area-inset-top));right:12px;background:var(--f);color:var(--b);border-radius:26px}
-#secours{max-width:360px;font-size:19px;color:var(--e);text-wrap:balance}
-#suite{margin-top:24px}
+#exemple{position:absolute;left:50%;bottom:min(32dvh,57vw);transform:translateX(-50%);pointer-events:none;width:max-content;max-width:94%;font-weight:600;font-size:clamp(14px,3.8vw,17px)}
+#exemple span{display:block;background:var(--c);box-shadow:0 6px 24px #25142040;border-radius:16px;padding:10px 15px}
+#exemple img{display:block;width:min(28vw,16dvh,150px);aspect-ratio:1;border:4px solid white;border-radius:50%;object-fit:cover;box-shadow:0 8px 26px #25142055;transform:translateX(-38%)}
+@media(prefers-reduced-motion:no-preference){#exemple>*{animation:apparition .32s ease-out}@keyframes apparition{from{opacity:0;translate:0 12px}}}
+@media(max-height:520px){#exemple{display:none}#legende{bottom:8px;font-size:15px;padding:8px 12px}}
+#secours{max-width:440px;padding:60px 0 24px;text-wrap:balance}
+#secours p{margin:18px 0}
 </style>
 </head>
 <body>
 <section id="bienvenue" aria-label="Présentation d’Alfred" hidden>
   <div id="seuil"><h1>Alfred</h1><p>Montez le son, je vous attends.</p><button id="entrer">Entrer</button></div>
   <video id="film" playsinline preload="metadata" aria-label="Alfred se présente" hidden></video>
+  <div id="exemple" aria-hidden="true" hidden></div>
   <p id="legende" hidden></p>
-  <div id="secours" hidden><h1>Alfred</h1>Je me prénomme Alfred et j’ai l’honneur d’être votre majordome. Parlez-moi comme à une personne de la maison. Je vous écoute et je m’occupe du reste.<br><button id="suite">Continuer</button></div>
+  <div id="secours" hidden><h1>Alfred</h1><p id="transcription"></p><button id="reessayer">Relancer la vidéo</button> <button class="s" id="suite">Continuer</button></div>
   <button id="passer">Passer</button>
 </section>
 <main id="inst" hidden>
@@ -59,7 +65,7 @@ const remplir=()=>{const f=A.foyer()||{},k=A.cles();$('a1').value=f.a1||'';$('a2
 const garder=()=>{A.ecrire('cles',{eleven:$('ke').value.trim(),claude:$('kc').value.trim(),voix:$('vo').value.trim()});A.ecrire('foyer',{...A.foyer(),a1:$('a1').value.trim(),a2:$('a2').value.trim(),enfant:$('en').value.trim(),age:+$('ag').value||5,ville:$('vi').value.trim()});A.ecrire('plafond',Math.max(1,+$('pl').value||10));A.ecrire('modeleVoix',$('mv').value)};
 const dire=e=>({cle_claude:'Clé Claude refusée ou absente.',cle_voix:'Clé ElevenLabs refusée ou absente, ou permission manquante.',credit:'Le compte Claude n’a plus de crédit.',plafond:'Plafond mensuel atteint.',no_gesture:'Son bloqué : touchez encore le bouton.'}[e?.code]||'Échec')+' '+(e?.message||e);
 async function ouvrir(){
-  const f=A.foyer(),t=await fetch('alfred.html?v=rencontre1').then(r=>{if(!r.ok)throw Error('alfred.html introuvable');return r.text()});
+  const f=A.foyer(),t=await fetch('alfred.html?v=rencontre2').then(r=>{if(!r.ok)throw Error('alfred.html introuvable');return r.text()});
   const M={A1:f.a1,A2:f.a2,ENF:f.enfant,VILLE:f.ville||'la maison',AGE:f.age||5},S={a1:norm(f.a1),a2:norm(f.a2),enf:norm(f.enfant)},prop=s=>String(s).replace(/[<>&"'`\\$]/g,'');
   window.ALFRED_NOMS=x=>x.replace(/__(A1|A2|ENF|VILLE|AGE)__/g,(_,k)=>prop(M[k])).replace(/__(a1|a2|enf)__/g,(_,k)=>S[k]);
   const h=window.ALFRED_NOMS(t);document.open();document.write(h);document.close()}
@@ -75,32 +81,72 @@ function installer(){
   $('bienvenue').hidden=true;$('inst').hidden=false;remplir();scrollTo(0,0);
 }
 function bienvenue(){
-  const v=$('film'),legende=$('legende');let attente,fini=false;
-  const suite=()=>{
-    if(fini)return;fini=true;clearTimeout(attente);v.pause();A.bonjourVu=true;
-    try{A.ecrire('seuilVu',true)}catch{}
+  const v=$('film'),legende=$('legende'),exemple=$('exemple');
+  // Les repères suivent la piste originale, même après une interruption réseau.
+  const texte=[
+    [0,'Bienvenue, Madame.'],
+    [1.32,'Je me prénomme Alfred'],
+    [3,'et j’ai l’honneur d’être votre majordome.'],
+    [5.59,'Parlez-moi comme à une personne de la maison.'],
+    [7.95,'Je vous écoute et je m’occupe du reste.'],
+    [10.52,'Vos repas, très chère,'],
+    [12.03,'je les compose selon vos goûts.'],
+    [14.03,'Vos rendez-vous, vos courses,'],
+    [15.70,'toutes ces petites choses que l’on oublie,'],
+    [18.02,'confiez-les-moi.'],
+    [19.10,'Je les garde en tête à votre place.'],
+    [21.24,'Et pour votre fils,'],
+    [22.56,'j’ai toujours une histoire en réserve.'],
+    [25,'Mais assez parlé de moi.'],
+    [26.93,'Dites-moi, Madame,'],
+    [28.14,'qu’auriez-vous envie de dîner ce soir ?']
+  ];
+  const exemples=[
+    [5.96,8.01,'« Que mangeons-nous ce soir ? »'],[8.01,10.36,'« Notez le dentiste, mardi. »'],
+    [11.02,12.14,'','8.webp'],[12.14,13.26,'','57.webp'],[13.26,14.07,'','d-boulettes-dinde.svg'],
+    [14.22,15.29,'15 h · Le dentiste'],[15.29,16.41,'Lait, citrons, pâtes'],[16.41,20.9,'Les poubelles, ce soir'],
+    [22,23.19,'Une histoire avant de dormir'],[23.19,24.89,'Une devinette, un défi']
+  ];
+  let attente,fini=false,carte;
+  const suite=statut=>{
+    if(fini)return;
+    fini=true;clearTimeout(attente);v.pause();
+    A.bonjourVu=true;A.filmVu=statut==='integral';
+    try{A.ecrire('seuilVu',statut)}catch{}
     poursuivre();
   };
   const secours=()=>{
-    if(fini)return;clearTimeout(attente);v.pause();v.hidden=legende.hidden=true;
-    if(!$('bienvenue').hidden)$('secours').hidden=false;
+    if(fini||v.hidden)return;
+    clearTimeout(attente);v.hidden=exemple.hidden=legende.hidden=true;v.pause();
+    $('transcription').textContent=texte.map(x=>x[1]).join(' ');
+    $('secours').hidden=false;
   };
-  $('bienvenue').hidden=false;
-  $('passer').onclick=suite;
-  $('suite').onclick=v.onended=suite;
-  $('entrer').onclick=()=>{
-    $('seuil').hidden=true;v.hidden=false;
-    const avance=()=>{
-      clearTimeout(attente);attente=setTimeout(secours,8000);
-      legende.hidden=false;
-      legende.textContent=v.currentTime<4.2?'Je me prénomme Alfred et j’ai l’honneur d’être votre majordome.':v.currentTime<6.6?'Parlez-moi comme à une personne de la maison.':'Je vous écoute et je m’occupe du reste.';
-    };
-    v.ontimeupdate=()=>{if(!v.paused&&!v.hidden)avance()};
-    v.onerror=secours;
+  const avance=()=>{
+    if(fini||v.hidden)return;
+    clearTimeout(attente);attente=setTimeout(secours,15000);
+    const t=v.currentTime||0;
+    const ligne=texte.reduce((a,[debut,s])=>t>=debut?s:a,'');
+    if(ligne!==legende.textContent)legende.textContent=ligne;
+    const x=exemples.find(([a,b])=>t>=a&&t<b);
+    if(carte!==x){
+      carte=x;exemple.hidden=!x;
+      if(x)exemple.innerHTML=x[3]?'<img alt="" src="photos/'+x[3]+'">':'<span>'+x[2]+'</span>';
+    }
+  };
+  const lire=()=>{
+    $('seuil').hidden=$('secours').hidden=true;
+    v.hidden=legende.hidden=false;carte=null;
+    v.onerror=secours;v.ontimeupdate=avance;
     avance();
     try{v.play()?.catch(secours)}catch{secours()}
   };
-  v.src='bienvenue.mp4';
+  $('bienvenue').hidden=false;
+  $('passer').onclick=()=>suite('passe');
+  $('suite').onclick=()=>suite('texte');
+  $('reessayer').onclick=()=>{v.load();lire()};
+  $('entrer').onclick=lire;
+  v.onended=()=>suite('integral');
+  v.src='presentation-madame.mp4';
 }
 const f=A.foyer(),pret=!!(A.cles().claude&&f?.a1&&f.a2&&f.enfant);
 function poursuivre(){
@@ -109,9 +155,14 @@ function poursuivre(){
 }
 const url=new URL(location.href),revoir=url.searchParams.get('presentation')==='1';
 if(revoir){url.searchParams.delete('presentation');history.replaceState(null,'',url)}
+// L’ancien marqueur booléen correspond uniquement à l’extrait de neuf secondes.
+const seuil=A.lire('seuilVu',null);
 if(location.hash==='#reglages')installer();
-else if(revoir||(!pret&&!A.lire('seuilVu',false)))bienvenue();
-else poursuivre();
+else if(revoir||(!pret&&!['integral','passe','texte'].includes(seuil)))bienvenue();
+else{
+  if(seuil==='integral'&&!A.lire('cfg',{})?.nom)A.bonjourVu=A.filmVu=true;
+  poursuivre();
+}
 }
 </script>
 </body>

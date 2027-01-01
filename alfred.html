@@ -796,6 +796,7 @@ const FILMS={Madame:'presentation-madame.mp4'};
 let film=null,filmFin=-9;
 const bulleM=(k,t)=>`<p>${k?isvg(k):''}${t}</p>`;
 function amorceFilm(c){ /* à appeler pendant un toucher : le téléphone autorise ensuite la lecture avec le son */
+  if(sc?.filmVu)return;
   const v=$('scV');if(!FILMS[c])return;if(v.dataset.c!==c){v.dataset.c=c;v.src=FILMS[c]}
   try{const p=v.play();v.pause();p?.catch(()=>{})}catch{}}
 function objet(id,x,y,h){let e=$('scM').querySelector('[data-k="'+id+'"]');if(!e){e=document.createElement('div');e.dataset.k=id;e.className='ne';$('scM').append(e)}e.style.left=x+'%';e.style.top=y+'%';e.innerHTML=h;void e.offsetWidth;requestAnimationFrame(()=>requestAnimationFrame(()=>e.classList.remove('ne','vole')))}
@@ -818,7 +819,7 @@ async function joueFilm(c,P){
   try{await lance()}catch(e){if(v.error){film=null;v.classList.add('off');return false}
     v.pause();scCarte('<button class="solid" data-c="ok">Écouter Alfred</button>');const w=choix();$('scC').querySelector('button').addEventListener('click',()=>v.play().catch(()=>{}),{once:true});await w;scCarte('')}
   if(sc?.n!==n)return true;film.joue=true;$('scX').hidden=false;$('scG').style.opacity=1;
-  await new Promise(r=>{(function b(){if(sc?.n!==n||sc.saut||v.ended||v.currentTime>30.6||v.error)return r();if(v.paused&&!document.hidden)v.play().catch(()=>{});setTimeout(b,90)})()});
+  await new Promise(r=>{(function b(){if(sc?.n!==n||sc.saut||v.ended||v.error)return r();if(v.paused&&!document.hidden)v.play().catch(()=>{});setTimeout(b,90)})()});
   retire('');v.pause();film=null;filmFin=performance.now();setTimeout(()=>v.classList.add('off'),450);session('auto');$('scX').hidden=true;$('scG').style.opacity=0;return true}
 /* ---------- photo : un mot de l'école, le frigo, un ticket, une recette ---------- */
 let rev=null,phN=0;
@@ -943,7 +944,8 @@ async function scene(q,seuil,refait){
   $('intro').hidden=true;
   scOuvre();
   const dejaPresente=!q&&!refait&&window.ALFRED.bonjourVu;
-  window.ALFRED.bonjourVu=false;
+  sc.filmVu=dejaPresente&&window.ALFRED.filmVu;
+  window.ALFRED.bonjourVu=window.ALFRED.filmVu=false;
   if(seuil)await new Promise(r=>$('scGo').onclick=()=>{$('scGo').onclick=null;wake();if(q&&civ(q)&&famille())amorceFilm(civ(q));window.ALFRED.reveil();r()});
   if(!la())return;
   $('scS').classList.add('off');sc.t0=performance.now();note([392,523,659],.05,.5);
@@ -969,7 +971,8 @@ async function scene(q,seuil,refait){
    ['Vos journées','Vos rendez-vous, vos démarches, ces petites choses que l’on oublie : confiez-les-moi. Je les garde en tête à votre place.',()=>scLignes(['<b>8 h 30</b>L’école','<b>12 h 30</b>Un déjeuner déjà choisi','<b>17 h 15</b>Le rendez-vous à ne pas manquer'])],
    ['Votre plume','Un message délicat à tourner, '+a()+' ? Dites-moi l’intention, je trouve les mots.',()=>scLignes([isvg('plume')+'« Madame, je me permets de revenir vers vous au sujet de… »'])],
    ['Et pour __ENF__','Quant à __ENF__, je lui réserve des histoires, des devinettes, et deux minutes pour les dents.',()=>scLignes([isvg('lune')+'Une histoire avant de dormir',isvg('point')+'Une devinette',isvg('dent')+'Deux minutes pour les dents'])]];
-  const filme=await joueFilm(civ(q),P);if(!la())return;
+  // Après le film d’ouverture, enchaîner sur le dîner sans rediffuser les chapitres.
+  const filme=sc.filmVu||await joueFilm(civ(q),P);if(!la())return;
   const soir='Mais assez parlé de moi. Dites-moi, '+a()+' : qu’auriez-vous envie de dîner ce soir ?';
   const deja=pret(q),fin=deja?'Voilà, '+a()+'. Je suis à votre entière disposition.':'Il me reste à mieux vous connaître, '+a()+'. Huit questions, deux minutes, et cette maison sera réglée à votre convenance. J’apprendrai le reste au fil des jours.';
   if(!filme){$('scX').hidden=false;$('scG').style.opacity=1;$('scG').innerHTML=E_.map(()=>'<i></i>').join('')}
