@@ -940,16 +940,19 @@ function scOuvre(){ /* le décor est posé tout de suite, avant le premier touch
 function scFerme(){scOrbite([]);scLignes([]);$('scC').classList.add('off');sc=null;for(const i of['sc','scF','scS','scV','scM'])$(i).hidden=true;$('scV').pause();$('scM').innerHTML='';film=null;$('scC').innerHTML='';$('scK')?.remove();document.body.classList.remove('scene');clearTimeout(cT)}
 async function scene(q,seuil,refait){
   hush();veilleStop();if(panel)hide();$('cook').hidden=true;const n=(sc?.n||0)+Date.now();sc={n,saut:false};const la=()=>sc?.n===n;
+  $('intro').hidden=true;
   scOuvre();
-  if(seuil)await new Promise(r=>$('scGo').onclick=()=>{wake();if(q&&civ(q)&&famille())amorceFilm(civ(q));window.ALFRED.reveil();r()});else await pose(250);
+  const dejaPresente=!q&&!refait&&window.ALFRED.bonjourVu;
+  window.ALFRED.bonjourVu=false;
+  if(seuil)await new Promise(r=>$('scGo').onclick=()=>{$('scGo').onclick=null;wake();if(q&&civ(q)&&famille())amorceFilm(civ(q));window.ALFRED.reveil();r()});
   if(!la())return;
   $('scS').classList.add('off');sc.t0=performance.now();note([392,523,659],.05,.5);
   const prenom=q=>QUI[q],a=()=>nomme(q),b=()=>nomme(q,1),c=()=>nomme(q,2);
   const direct=!refait&&q&&civ(q)&&famille()&&FILMS[civ(q)];
-  const un=q?'Bienvenue'+(civ(q)?', '+b():'')+'. Je me prénomme Alfred, et j’ai l’honneur d’être votre majordome.':'Soyez les bienvenus. Je me prénomme Alfred, et j’ai l’honneur d’être votre majordome. À qui ai-je le plaisir de m’adresser ?';
+  const un=dejaPresente?'À qui ai-je le plaisir de m’adresser ?':q?'Bienvenue'+(civ(q)?', '+b():'')+'. Je me prénomme Alfred, et j’ai l’honneur d’être votre majordome.':'Soyez les bienvenus. Je me prénomme Alfred, et j’ai l’honneur d’être votre majordome. À qui ai-je le plaisir de m’adresser ?';
   if(!direct&&cfg.voix==='eleven'&&!cfg.muet)tts?.prepare?.(un,scVite());
-  if(!direct){sc.vuCorps=true;await pose(2500);if(!la())return;mine('joie',2600);scTitre('Bienvenue')}
-  if(direct){}else if(!q){const d=dit(un);await pose(4200);if(!la())return;scCarte(Object.keys(QUI).map(k=>`<button class="nom" data-c="${k}">${esc(QUI[k])}</button>`).join(''));
+  if(!direct){sc.vuCorps=true;await pose(2500);if(!la())return;mine('joie',2600);scTitre(dejaPresente?'Qui êtes-vous ?':'Bienvenue')}
+  if(direct){}else if(!q){const d=dit(un);await pose(dejaPresente?500:4200);if(!la())return;scCarte(Object.keys(QUI).map(k=>`<button class="nom" data-c="${k}">${esc(QUI[k])}</button>`).join(''));
     q=await choix();if(!la())return;hush();await d;cfg.nom=QUI[q];ls('cfg',cfg);appliquer(q);
     if(q==='__enf__'){scFerme();return devenir(QUI[q])}}
   else if(FILMS[civ(q)]||!civ(q)||!famille()){const d=dit(civ(q)?un:'Bienvenue. Je me prénomme Alfred, et j’ai l’honneur d’être votre majordome.');await d}else await dit(un);
@@ -989,7 +992,7 @@ function devenir(nom){cfg.nom=nom;ls('cfg',cfg);parle=0;salue=true;hist=[];ls('h
   speak(estEnf()?'Bonjour '+(rep(lect()).surnom||nom)+' ! On fait quoi aujourd’hui ?':$('hello').textContent.replace(/[.]$/,'')+(civ(lect())&&famille()?' '+famille():'')+'. '+$('say').textContent)}
 function qzSuiteVoix(t){const s=PF.n(t),a=qz.attend;if(/^(oui|d accord|ok|on continue|continue|allons y|vas y|allez y|avec plaisir)/.test(s)){if(a==='ok')$('qzOk').click();else $('qzSuite').click()}else if(/^(non|plus tard|pas maintenant|stop|merci|c est tout)/.test(s))$('qzOk').click();else speak('Dites oui pour continuer, ou plus tard.')}
 function doitScene(){return !cfg.nom||(!estEnf()&&!vu(lect()))}
-function premier(){if(doitScene()&&!qz&&!sc)return scene(cfg.nom?lect():null,true);if(qz||sc||!cfg.nom||estEnf()||pret(lect())||ls('qzPlusTard')===iso(new Date()))return;$('inT').textContent=S.profils.has(lect())?'Reprenons, '+nomme(lect())+'.':'Faisons connaissance, '+nomme(lect())+'.';$('intro').hidden=false}
+function premier(){if(doitScene()&&!qz&&!sc)return scene(cfg.nom?lect():null,!window.ALFRED.bonjourVu);if(qz||sc||!cfg.nom||estEnf()||pret(lect())||ls('qzPlusTard')===iso(new Date()))return;$('inT').textContent=S.profils.has(lect())?'Reprenons, '+nomme(lect())+'.':'Faisons connaissance, '+nomme(lect())+'.';$('intro').hidden=false}
 $('inOk').onclick=()=>{$('intro').hidden=true;salue=true;entretien(lect(),S.profils.get(lect())?.i?'':'Répondez de vive voix, ou touchez l’écran. ',true)};
 $('inNo').onclick=()=>{$('intro').hidden=true;ls('qzPlusTard',iso(new Date()))};
 
@@ -1227,7 +1230,7 @@ $('body').addEventListener('change',e=>{const t=e.target;
 });
 $('body').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
   if(b.dataset.ent&&S.profils.get(b.dataset.ent)?.court)write('profils',b.dataset.ent,{...S.profils.get(b.dataset.ent),court:false});
-  if(b.id==='sPres'){wake();return scene(estEnf()||!cfg.nom?null:lect(),false,true)}
+  if(b.id==='sPres'){wake();return scene(estEnf()||!cfg.nom?null:lect(),true,true)}
   if(b.dataset.va)return show(b.dataset.va);
   if(b.dataset.idee){const h=H[b.dataset.idee];hide();wake();texte(false);return ask(h[1])}
   if(b.dataset.dev){hide();return devenir(b.dataset.dev)}
@@ -1482,7 +1485,12 @@ addEventListener('click',()=>window.ALFRED.reveil(),true);addEventListener('touc
 setInterval(soleil,6e4);
 const start=d=>{if(d?.q){$('q').value=d.q;$('ask').hidden=false}if(d?.dr)Object.assign(dr,d.dr);if(d?.panel)show(d.panel)};
 
-if(doitScene())scOuvre();salut=doitScene()?0:1;onglets();indices();setTimeout(()=>{ambiance();indices();premier()},900);if(VX[cfg.voix]&&!cfg.muet&&ls('voixLa'))calcul('',1).catch(()=>{});soleil();clockTick();paint();setMode('idle');
+// Le bouton Entrer doit être actif dès son premier affichage.
+const premiereOuverture=doitScene();
+salut=premiereOuverture?0:1;
+if(premiereOuverture)premier();
+onglets();indices();setTimeout(()=>{ambiance();indices();if(!premiereOuverture)premier()},900);
+if(VX[cfg.voix]&&!cfg.muet&&ls('voixLa'))calcul('',1).catch(()=>{});soleil();clockTick();paint();setMode('idle');
 const hot=null;hot?.snapshot?.(()=>({q:$('q').value,dr:{...dr},panel:panel==='note'?'notes':panel==='fiche'?'recettes':panel}));hot?.ready?hot.ready(start):start(hot?.data);
 }
 </script>
