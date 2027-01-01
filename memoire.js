@@ -9,7 +9,9 @@ window.installerMemoire=ctx=>{
   const cle=p=>'alfred.memoire.v1.'+JSON.stringify([...personnes,p]);
   const vide=()=>({avis:[],souvenirs:[],actif:false,rappel:false});
   let profil='',local=vide(),illisible=false,avis=null,edition=null,propositions=[],precedent='memoire',prepare=null,effacement='';
+  let pistes=null;
   function recharger(){
+    pistes=null;
     profil=actif();avis=edition=prepare=null;propositions=[];effacement='';local=vide();illisible=false;
     if(!profil)return;
     try{
@@ -58,7 +60,8 @@ window.installerMemoire=ctx=>{
     });
     if(!notes.length)return 0;
     const temps=a.min>Math.max(+r.min+10,20)?1:0;
-    return Math.max(-6,Math.min(4,(notes.some(n=>n<0)?Math.min(...notes):Math.max(...notes))-temps));
+    const base=Math.max(-6,Math.min(4,(notes.some(n=>n<0)?Math.min(...notes):Math.max(...notes))-temps));
+    return base>0&&datesRetenues(a)&&cibles(r,q).includes(profil)&&compatible(a)?base+1:base;
   }
   const duree=r=>autorise()&&retourDe(r)?.min||r?.min;
   const convient=(r,q=lect())=>autorise()&&q===profil&&!!profil&&retourDe(r)?.convient===true;
@@ -154,7 +157,10 @@ window.installerMemoire=ctx=>{
     const decouverte=avis.decouverte.trim().slice(0,160);
     if(!avis.convient&&!avis.min&&!decouverte&&!Object.values(avis.rep).some(v=>v.gout||v.texture))return toast('Ajoutez un détail ou revenez en arrière.');
     const a={rid:r.id,titre:r.titre,date:jour(),rep:avis.rep,convient:!!avis.rep[profil]&&avis.convient,min:+avis.min||null,decouverte};
+    const habitude=datesRetenues(retourDe(r));
+    if(habitude)a.habitude=habitude;
     if(!garder({actif:true,rappel:avis.rappel,avis:[a,...local.avis.filter(i=>i.rid!==r.id)]}))return;
+    pistes=null;
     avis=null;retourEcran();toast('Retour enregistré sur cet appareil');
   }
   function retourEcran(){
@@ -163,7 +169,7 @@ window.installerMemoire=ctx=>{
   }
   function supprimer(type,id=''){
     const code=type+'/'+id;
-    const titre=type==='tout'?'Effacer mes souvenirs et retours':type==='ancien'?'Supprimer l’ancien souvenir':'Supprimer';
+    const titre=type==='tout'?'Effacer mes souvenirs, habitudes et retours':type==='ancien'?'Supprimer l’ancien souvenir':type==='habitude'?'Oublier cette habitude':'Supprimer';
     return effacement===code?`<div class="mem-actions">${btn('effacer','Confirmer la suppression',code,'mem-danger')+btn('annuler','Annuler')}</div>`:btn('supprimer',titre,code,'mem-danger');
   }
   function effacer(code){
@@ -171,10 +177,14 @@ window.installerMemoire=ctx=>{
     const type=code.split('/')[0],id=code.slice(type.length+1);
     if(type==='ancien'){if(S.memoire.has(id))write('memoire',id,null)}
     else if(type==='tout'){if(!garder(null))return;recharger()}
+    else if(type==='habitude'){
+      const avis=local.avis.map(a=>{if(a.rid!==id)return a;const {habitude,...reste}=a;return reste});
+      if(!garder({avis}))return;
+    }
     else if(type==='avis'){if(!garder({avis:local.avis.filter(a=>a.rid!==id)}))return;avis=null}
     else if(type==='perso'){if(!garder({souvenirs:local.souvenirs.filter(s=>s.id!==id)}))return}
     else return;
-    edition=null;effacement='';oublierFil();
+    pistes=null;edition=null;effacement='';oublierFil();
     if(ctx.panel==='avis')retourEcran();else paint(true);
     toast('Suppression effectuée');
   }
@@ -248,11 +258,64 @@ window.installerMemoire=ctx=>{
       ${ancien?'':`<p>${esc(quand(s.date))} · ${s.partage===true?'Utilisé dans mes échanges avec Claude':'Sur cet appareil seulement'}</p>`}
       <div class="mem-actions">${btn(ancien?'ancien':'perso','Modifier',s.id)+supprimer(ancien?'ancien':'perso',s.id)}</div></article>`;
   }
+  // Recherche ponctuelle, déclenchée à la demande. Les menus décrivent des prévisions.
+  // Seules les dates confirmées sont conservées avec l'avis du profil courant.
+  function datesRetenues(a){
+    const dates=a?.habitude;
+    return Array.isArray(dates)&&dates.length>=2&&dates.length<=56&&dates.every(ctx.okDate)?dates:null;
+  }
+  function compatible(a){
+    const r=ctx.byId[a.rid];
+    return r?.k==='plat'&&a.rep[profil]?.gout==='oui'&&!ctx.interdit(r,'')&&!ctx.deplait(r,'')&&
+      !personnes.some(p=>r.sans?.includes(p)||a.rep[p]?.gout==='non'||a.rep[p]?.texture?.startsWith?.('-'));
+  }
+  function reperer(){
+    if(!autorise())return null;
+    const dates=new Map();
+    for(let i=1;i<=56;i++){
+      const d=iso(ctx.plus(-i)),m=meal(d,'soir');
+      if(!m?.rid||Array.isArray(m.convives)&&!m.convives.includes(profil))continue;
+      if(!dates.has(m.rid))dates.set(m.rid,[]);
+      dates.get(m.rid).push(d);
+    }
+    return local.avis.filter(a=>!datesRetenues(a)&&dates.get(a.rid)?.length>=2&&compatible(a))
+      .map(a=>({rid:a.rid,dates:dates.get(a.rid)})).sort((a,b)=>b.dates.length-a.dates.length);
+  }
+  function retenir(id){
+    const vu=pistes?.find(p=>p.rid===id),actuel=reperer()?.find(p=>p.rid===id);
+    if(!vu||!actuel||vu.dates.join()!==actuel.dates.join()){
+      pistes=null;paint(true);return toast('Le menu ou vos avis ont changé. Relancez la recherche.');
+    }
+    if(!garder({avis:local.avis.map(a=>a.rid===id?{...a,habitude:vu.dates}:a)}))return;
+    pistes=null;paint(true);toast('Habitude enregistrée sur cet appareil');
+  }
+  function habitudes(d){
+    const retenues=d.avis.filter(datesRetenues);
+    const carte=(a,dates,approuve)=>{
+      const ok=d.actif&&compatible(a),r=ctx.byId[a.rid];
+      const effet=approuve?'Ce plat est favorisé dans vos suggestions.':'Si vous le retenez, ce plat sera favorisé dans vos suggestions.';
+      return `<article class="mem-carte mem-habitude">
+        <small>${approuve?ok?'Habitude retenue':'Habitude en pause':'À confirmer'}</small>
+        <strong>${esc(r?.titre||a.titre)}</strong>
+        <p>Prévu ${dates.length} fois au dîner${approuve?'':' en huit semaines'}${a.rep[profil]?.gout==='oui'?' et noté « À refaire »':''}.</p>
+        <details><summary>Voir les dates du menu</summary><p>${dates.map(d=>esc(quand(d)+' '+d.slice(0,4))).join(' · ')}</p></details>
+        <p>${ok?effet+' Le menu reste inchangé.':'Vérifiez vos avis, vos préférences et l’activation des retours.'}</p>
+        ${approuve?`<div class="mem-actions">${ok?btn('recetteHabitude','Voir la recette',a.rid):''}${supprimer('habitude',a.rid)}</div>`:btn('retenir','Retenir ce plat',a.rid,'solid')}
+      </article>`;
+    };
+    const p=d.actif?pistes?.filter(h=>{const a=retourDe(h.rid,d);return a&&compatible(a)}):null;
+    return `<h3>Les habitudes de la maison</h3>
+      <div class="mem-carte"><p>Sur demande, Alfred compare vos avis « À refaire » aux dîners prévus plusieurs fois ces huit dernières semaines. Vous choisissez les plats à retenir sur cet appareil.</p>
+      ${d.actif?(p?btn('ecarter','Fermer la recherche'):btn('reperer','Repérer une habitude')):'<p>Activez les retours sur les repas pour commencer.</p>'}
+      ${p&&!p.length?'<p>Aucune nouvelle habitude à proposer pour le moment.</p>':''}</div>
+      ${(p||[]).map(h=>carte(retourDe(h.rid,d),h.dates,false)).join('')}
+      ${retenues.map(a=>carte(a,a.habitude,true)).join('')}`;
+  }
   function listeAvis(d){
     return `<h3>Les retours sur les repas</h3>
       <div class="mem-carte">${coche('actif','Adapter mes suggestions à mes retours',d.actif)}
       ${d.actif?apresDiner(d.rappel):''}
-      <p>${d.actif?'Les avis du foyer, les textures et le temps de préparation influencent les propositions.':d.avis.length?'Les retours sont en pause et n’influencent pas les suggestions.':'Alfred peut apprendre ce qui plaît à chacun.'} Sur chaque fiche recette, vous pouvez donner votre avis ou le corriger.</p>
+      <p>${d.actif?'Les avis du foyer, les textures, le temps de préparation et les habitudes retenues influencent les propositions.':d.avis.length?'Les retours sont en pause et n’influencent pas les suggestions.':'Alfred peut apprendre ce qui plaît à chacun.'} Sur chaque fiche recette, vous pouvez donner votre avis ou le corriger.</p>
       ${btn('catalogue','Choisir une recette')}</div>${d.avis.map(a=>`<article class="mem-carte">
       <strong>${esc(ctx.byId[a.rid]?.titre||a.titre)}</strong><small>${esc(quand(a.date))}</small>${resume(a)}
       <div class="mem-actions">${(ctx.byId[a.rid]?btn('ouvrir','Modifier',a.rid):'')+supprimer('avis',a.rid)}</div></article>`).join('')}`;
@@ -269,9 +332,10 @@ window.installerMemoire=ctx=>{
         <p>Rien n’est ajouté ici sans votre accord. Dites « Retiens que… » ou écrivez un souvenir.</p>
         ${btn('nouveau','Ajouter un souvenir','','solid')}</div>`}
       ${d.souvenirs.map(s=>souvenir(s)).join('')}
+      ${habitudes(d)}
       ${listeAvis(d)}
       <h3>Confidentialité</h3><div class="mem-carte">
-        <p>Les retours et nouveaux souvenirs restent dans ce navigateur, hors des sauvegardes du foyer. Seuls les souvenirs que vous autorisez sont transmis à Claude. Vos retours influencent l’ordre des recettes proposées sans en communiquer le détail.</p>
+        <p>Les retours, les habitudes et les nouveaux souvenirs restent dans ce navigateur, hors des sauvegardes du foyer. Seuls les souvenirs que vous autorisez sont transmis à Claude. Vos retours influencent l’ordre des recettes proposées sans en communiquer le détail.</p>
         <p>Sur un appareil partagé, toute personne qui choisit votre profil peut y accéder. Le fil de discussion est oublié au changement de profil ou au rechargement.</p>
         ${btn('oublier','Effacer la conversation')}
         ${d.actif||d.rappel||d.souvenirs.length||d.avis.length?supprimer('tout'):''}
@@ -290,7 +354,7 @@ window.installerMemoire=ctx=>{
     }else if(ctx.panel==='memoire'){
       if(k==='texte'&&edition)edition.texte=t.value;
       if(k==='partage'&&edition)edition.partage=t.checked;
-      if((k==='actif'||k==='rappel')&&e.type==='change'){garder({[k]:t.checked});paint(true)}
+      if((k==='actif'||k==='rappel')&&e.type==='change'){pistes=null;garder({[k]:t.checked});paint(true)}
     }
   }
   body.addEventListener('change',saisie);
@@ -308,6 +372,10 @@ window.installerMemoire=ctx=>{
       return;
     }
     if(k==='sauverAvis')return sauverAvis();
+    if(k==='reperer')pistes=reperer();
+    if(k==='ecarter')pistes=null;
+    if(k==='retenir')return retenir(id);
+    if(k==='recetteHabitude'&&autorise()&&datesRetenues(retourDe(id))&&compatible(retourDe(id)))return ctx.ouvrirFiche(id,'memoire');
     if(k==='catalogue')return show('recettes');
     if(k==='effacer')return effacer(id);
     if(k==='supprimer')effacement=id;

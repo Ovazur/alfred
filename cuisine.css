@@ -1,0 +1,106 @@
+/* La fiche reprend la photographie, le volet et les proportions de la proposition de dîner. */
+body.fiche-ouverte #sheet{padding:0;top:0;background:#fcfaf6;border:0;border-radius:0;color:#24222a}
+body.fiche-ouverte #sheet>header{position:absolute;left:22px;top:calc(14px + var(--st));z-index:2;min-height:0;padding:0}
+body.fiche-ouverte #sheet #ttl{display:none}
+body.fiche-ouverte #sheet #close{background:#fcfaf6;color:#24222a;width:44px;height:44px;border-radius:50%;box-shadow:0 2px 8px #1112}
+body.fiche-ouverte #sheet #body{padding:0;margin:0;overflow-x:hidden}
+#body .fiche{padding:0 24px 40px;line-height:1.35;overflow-wrap:anywhere;--doux:#696670}
+#body .ckVisuel{position:relative;margin:0 -24px;height:clamp(240px,44.5dvh,430px);background:#eee9e2}
+#body .ckVisuel .big{width:100%;height:100%;margin:0;border-radius:0}
+.ckVisuel::after{content:'';position:absolute;inset:0;background:linear-gradient(#0006,transparent 42%);pointer-events:none}
+.ckVisuel span{position:absolute;top:calc(16px + var(--st));right:22px;z-index:1;display:flex;align-items:center;gap:8px;font-size:15px;letter-spacing:-.02em;background:#fcfaf6;font-weight:600;min-height:40px;padding:0 16px;border-radius:30px}
+.ckVisuel svg,.ckFiche svg{width:19px;height:19px}
+#body .ckFiche{position:relative;margin:-32px -24px 0;padding:37px 24px 0;background:#fcfaf6;border-radius:32px 32px 0 0}
+.ckFiche:before{content:'';position:absolute;inset:11px 0 auto;margin:auto;background:#d6d0cb;width:40px;height:4px;border-radius:6px}
+.ckInfo{display:flex;align-items:center;justify-content:space-between;gap:12px;color:var(--ton)}
+.ckInfo span,#ckE,#ckUnite{font-size:11px;letter-spacing:.15em;font-weight:700;text-transform:uppercase}
+.ckInfo b{display:flex;align-items:center;gap:7px;font-size:15px;font-weight:600}
+#body .ckFiche h2{margin-top:17px;font-family:var(--titre-apple,ui-serif,'New York',Georgia,serif);font-size:clamp(31px,9vw,38px);font-weight:500;line-height:1.08;letter-spacing:-.04em;text-wrap:pretty}
+#body .ckFiche .ckSub{margin:5px 0 0;font-size:21px;letter-spacing:-.025em}
+.ckDetails{display:grid;gap:13px;border-top:1px solid #e4e0db;margin:20px 0 26px;padding-top:18px}
+.ckDetails div{display:flex;align-items:center;gap:10px;font-size:15.5px;letter-spacing:-.016em}
+.ckDetails svg{width:22px;height:22px;padding:3px;background:#e1f1e8;color:#286659;border-radius:50%}
+#body .ckFiche .ckAction,#body .ckFiche #fav,#body .ckFiche #fBuy{display:block;width:100%;position:relative;min-height:54px;font-weight:600;letter-spacing:-.02em;border-radius:28px}
+#body .ckFiche .ckAction{min-height:57px}
+.ckAction svg,#ckN svg{position:absolute;top:50%;right:22px;transform:translateY(-50%)}
+#body .ckFiche #fav{color:var(--ton);margin-top:6px;font-size:16px}
+#body .ckFiche #fav[aria-pressed=true]:before{content:'♥';margin-right:7px}
+#body .ckFiche .legende-photo{font-size:13px;text-align:center;margin:0 0 12px}
+#body .ckFiche a{display:inline-flex;align-items:center;min-height:44px}
+#body .ckFiche .ckSaison{font-size:15px;text-align:center;margin-top:12px}
+#body .fiche ul li b{font-size:15.5px;text-align:right}
+#body .fiche ol li::before{background:#f6e8e8;color:var(--ton)}
+#body .ckSemaine{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;padding-block:4px 2px}
+#body .ckSemaine button{min-height:52px;font-weight:600;line-height:1.25;font-size:15px;padding:10px 12px;border-radius:20px}
+#body .grid{gap:22px 14px}
+#body .grid button{gap:4px}
+#body .grid img{border-radius:20px;aspect-ratio:1.1}
+#body .grid b{font-size:16.5px;letter-spacing:-.025em;line-height:1.22}
+#body .meal button:has(img){width:54px;height:54px;border-radius:15px}
+#body .meal{min-height:70px}
+#body .meal input{font-size:16px}
+#body .meal label{font-size:14px}
+
+/* Le cadran est dimensionné par la hauteur disponible, y compris les marges iOS. */
+body.cuisine #orb{visibility:hidden;pointer-events:none}
+body.cuisine #toast{bottom:calc(90px + var(--sb))}
+body #cook{
+  --nuit:#0f1e32;--reflet:#ffd29c;--ciel:#cad8ec;--océan:#263850;
+  --ch:calc(100dvh - var(--st) - var(--sb));--marge:max(22px,calc((100vw - 600px)/2));
+  --cadran:clamp(164px,min(75vw,calc(var(--ch) * .38)),330px);
+  display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto;
+  inset:0;z-index:10;padding:calc(clamp(10px,2.4vh,20px) + var(--st)) var(--marge) calc(clamp(12px,2vh,20px) + var(--sb));
+  gap:clamp(10px,1.9dvh,18px);background:var(--nuit);color:#fff;color-scheme:dark;
+  font-family:var(--police-apple,-apple-system,BlinkMacSystemFont,system-ui,sans-serif);
+}
+#cook :focus-visible{outline-color:var(--reflet)}
+#cook header{display:grid;grid-template-columns:44px 1fr 44px;align-items:center;text-align:center;padding:0;min-height:0;position:relative}
+#cook header strong{font-size:17px;letter-spacing:-.02em;font-weight:600}
+#cook .ckRond,#cook #ckVoix{border-radius:50%;width:44px;height:44px;display:grid;place-items:center;background:var(--océan);color:#fff;margin:0;padding:0}
+#cook svg:not(#ckCercle svg){width:21px;height:21px}
+#ckOptions{position:absolute;top:50px;right:0;display:grid;z-index:2;background:#203148;padding:4px 16px;border:1px solid #ffffff25;border-radius:20px;box-shadow:0 14px 40px #0005}
+#ckOptions button{font-size:16px;text-align:left;display:flex;align-items:center;gap:9px;padding:0;min-height:48px}
+#ckOptions button+button{border-top:1px solid #ffffff1f;border-radius:0}
+#ckStop{color:var(--reflet)}
+#ckCorps{display:flex;flex-direction:column;text-align:center;align-items:stretch;overflow:auto;overscroll-behavior:contain}
+#ckCorps>*{flex:none}
+#cook #ckE{color:var(--reflet);margin:clamp(6px,1.6dvh,16px) 0}
+#cook #ck{font-family:var(--titre-apple,ui-serif,'New York',Georgia,serif);font-size:clamp(30px,min(10vw,5dvh),42px);line-height:1.12;letter-spacing:-.04em;font-weight:500;color:#fff;text-wrap:balance;overflow-wrap:anywhere}
+#cook #ck.ckLong{font-size:clamp(24px,6.8vw,31px)}
+#cook #prog{margin:clamp(10px,3vh,28px) 0}
+#cook #prog i{background:var(--océan);height:4px}
+#cook #prog i.on{background:var(--reflet)}
+#cook #step{align-self:stretch;text-align:left;font-size:clamp(24px,7vw,34px);line-height:1.32;letter-spacing:-.025em;overflow-wrap:anywhere;overflow:visible;margin:auto 0;max-height:none;font-weight:500}
+#cook #step img{border-radius:22px;width:100%;height:clamp(90px,18dvh,220px);object-fit:cover}
+#cook #step li{font-size:18px;line-height:1.35;letter-spacing:-.012em;padding-block:14px;border-color:#ffffff21}
+#cook footer{display:grid;justify-items:stretch;gap:10px;grid-template-columns:minmax(0,1fr)}
+#cook footer button{font-size:16px;min-height:46px;font-weight:600;letter-spacing:-.015em;border-radius:30px}
+#cook .ckNav{display:grid;grid-template-columns:1fr 44px 1fr;gap:10px}
+#cook .ckNav button,#cook #ckT{background:var(--océan)}
+#cook #ckT{color:var(--reflet)}
+#cook #ckN{font-size:17px;background:var(--reflet);color:var(--nuit);position:relative;min-height:clamp(48px,7vh,58px)}
+#cook.ckChrono :is(#prog,#step,#ckT,.ckNav){display:none}
+#cook.ckChrono #ckCorps{justify-content:safe center}
+#cook.ckChrono #ckE{margin:0 0 clamp(9px,1.9vh,18px)}
+#ckQuand{font-size:17px;letter-spacing:-.015em;color:var(--ciel);margin-top:clamp(8px,1.9vh,16px)}
+#ckCercle{position:relative;display:grid;place-items:center;width:var(--cadran);aspect-ratio:1;margin:clamp(10px,4.2dvh,36px) auto}
+#ckCercle svg{transform:scaleX(-1);position:absolute;inset:0;width:100%;height:100%;color:var(--reflet)}
+#ckCercle .ckPiste{stroke:#2a3a51}
+#ckCercle #ckArc{transition:stroke-dasharray .5s linear}
+#ckTemps{font-size:calc(var(--cadran) * .223);letter-spacing:-.053em;font-variant-numeric:tabular-nums;line-height:1.1}
+#ckTemps.ckLong{font-size:calc(var(--cadran) * .154)}
+#ckUnite{position:absolute;top:64%;color:var(--reflet);font-size:clamp(9px,2.65vw,12px)}
+.ckActions{display:flex;justify-content:center;gap:12px}
+.ckActions button{width:112px;display:grid;justify-items:center;gap:7px;font-size:14px;color:var(--ciel);padding:0}
+.ckActions button:disabled{opacity:.5}
+.ckActions span{display:grid;place-items:center;border-radius:50%;width:clamp(46px,6.8vh,56px);aspect-ratio:1;background:var(--océan);color:#fff}
+@media(max-height:650px){#cook #ckE{margin:2px 0 6px}#cook #ck{font-size:28px}#ckCercle{margin:14px auto}#cook footer{gap:6px}}
+@media(max-height:470px){body #cook{overflow:auto;display:block;padding-inline:max(30px,env(safe-area-inset-left),env(safe-area-inset-right))}#ckCorps{margin:14px 0}#cook #ckCercle{width:180px}}
+@media(max-width:350px){#cook .ckNav button{font-size:14px}#cook .ckNav{gap:6px}#body .ckFiche{padding-inline:19px}#body .ckInfo b{font-size:14px}}
+/* Le dernier échange oral ou écrit ne doit jamais masquer le minuteur de cuisson. */
+body:not(.open):not(.revue):not(.cuisine) #timers:not(:empty){
+  display:flex;flex-flow:row nowrap;justify-content:safe center;overflow-x:auto;
+  inset:calc(var(--hauteur-titre, var(--st)) + 96px) 15px auto;scrollbar-width:none;z-index:5
+}
+#timers button{flex:none;min-height:44px;max-width:100%;font-size:14px}
+#cook #ckMobile{font-size:14px;display:grid;place-items:center;min-height:44px;text-align:center;padding:4px 12px;color:#fff;text-decoration:underline;text-underline-offset:4px}

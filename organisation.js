@@ -31,17 +31,17 @@ window.installerOrganisation=ctx=>{
     const q=r.etat==='attente'?r.a:r.de;
     if(q!==autre()||S.reglages.get('notif')?.[roleDe(q)]?.agenda===false||!LI()?.lie())return;
     const b=r.etat==='attente'?'Une demande vous attend dans À faire.':r.etat==='accepte'?'Votre demande a été acceptée.':'Votre demande a été refusée.';
-    LI().prevenir(roleDe(q),{t:'Relais dans Alfred',b}).catch(()=>{});
+    LI().prevenir(roleDe(q),{t:'Relais dans Alfred',b,relais:r.token}).catch(()=>{});
   }
-  function demander(id){
-    const t=S.taches.get(id);
+  function demander(id,col='taches'){
+    const t=S[col].get(id);
     if(!t||!adulte()||t.fait||enCours(t)||t.qui&&profilId(t.qui||'')!==lect())return false;
-    write('taches',id,{...t,relais:demande(autre())});
+    write(col,id,{...t,relais:demande(autre())});
     toast('Relais proposé à '+QUI[autre()]+'. En attente de sa réponse.');
     return true;
   }
-  function repondre(id,token,choix){
-    const t=S.taches.get(id),r=t?.relais;
+  function repondre(id,token,choix,col='taches'){
+    const t=S[col].get(id),r=t?.relais;
     if(!adulte()||!r||!enCours(t)||r.token!==token)return;
     const v={...t};
     if(choix==='retirer'&&r.de===lect())delete v.relais;
@@ -49,18 +49,222 @@ window.installerOrganisation=ctx=>{
       v.relais={...r,etat:choix,repondu:Date.now()};
       if(choix==='accepte')v.qui=QUI[lect()];
     }else return;
-    write('taches',id,v);
+    write(col,id,v);
     toast(({accepte:'Vous prenez le relais.',refuse:'Demande refusée.',retirer:'Demande retirée.'})[choix]);
   }
   // Les indications de charge sont estimées, jamais assimilées à un accord.
   const minutes=h=>+h.slice(0,2)*60 + +h.slice(3);
+  // La décision porte sur une demande précise et sur l'état que l'on vient de lire.
+  const source=t=>t.orgAgenda?'agenda':'taches';
+  const dateHeure=t=>[t.date===aujourd()?'Aujourd’hui':dateFr(t.date),hh(t.heure)].filter(Boolean).join('   /   ');
+  const hh=h=>okH(h)?h.replace(':',' h ').replace(' h 00',' h'):'';
+  const pour=(e,q)=>!e.qui||profilId(e.qui)===q;
+  const autresDemandes=()=>all('agenda').filter(e=>e.relais&&!e.repete).map(e=>({...e,orgAgenda:true,texte:e.titre}));
+  const relais=()=>[...all('taches').filter(t=>t.relais&&!t.fait),...autresDemandes()].filter(t=>{
+    const r=t.relais;
+    return ADU.includes(r.de)&&ADU.includes(r.a)&&r.a!==r.de&&typeof r.token==='string';
+  });
+  const retrouver=token=>relais().find(t=>t.relais.token===token);
+  const ancre=t=>JSON.stringify([source(t),t.id,t.texte,t.date,t.heure,t.fin,t.lieu,t.qui,t.repete,t.relais]);
+  const prenomEnfant=()=>QUI[Object.keys(QUI).find(k=>!ADU.includes(k))]||'';
+  const ecole=t=>{
+    const nom=slug(prenomEnfant()),s=slug(t.texte||t.titre);
+    return /(?:^|-)sortie-(?:d-|de-l-)?ecole(?:-|$)/.test(s)||
+      /(?:^|-)(?:recuperer|chercher|ramener|reprendre)(?:-|$)/.test(s)&&(('-'+s+'-').includes('-'+nom+'-')||s.includes('ecole'));
+  };
+  function horairesEcole(){
+    const a=Object.keys(QUI).find(k=>!ADU.includes(k)),r=rep(a);
+    const j=new Date().toLocaleDateString('fr-FR',{weekday:'long'});
+    if(!okH(r.hSortie)||!Array.isArray(r.joursE)||!r.joursE.some(d=>slug(d)===j))return null;
+    return {texte:'Récupérer '+QUI[a]+' à la sortie de l’école',date:aujourd(),heure:r.hSortie,qui:QUI[lect()],repete:''};
+  }
+  // Un horaire de fin explicite prime sur la règle de proximité d'une heure.
+  const recouvre=(e,t)=>okH(e.heure)&&okH(t.heure)&&(okH(e.fin)&&e.fin>e.heure
+    ?e.heure<=t.heure&&t.heure<e.fin:Math.abs(minutes(e.heure)-minutes(t.heure))<60);
+  function collision(){
+    const d=aujourd(),now=new Date(),mn=now.getHours()*60+now.getMinutes(),moi=lect();
+    const rdv=jour(d),taches=all('taches').filter(t=>t.date===d);
+    const sujets=[...taches,...rdv.filter(e=>ecole(e)&&!e.repete).map(e=>({...e,orgAgenda:true,texte:e.titre}))];
+    // Un horaire scolaire n'est qu'une piste. Ne jamais créer une tâche sans geste explicite.
+    const sortie=horairesEcole();
+    if(sortie&&![...rdv,...taches].some(ecole))sujets.push(sortie);
+    const possibles=sujets.filter(t=>!t.fait&&!t.relais&&pour(t,moi)&&okH(t.heure)&&minutes(t.heure)>mn)
+      .sort((a,b)=>Number(ecole(b))-Number(ecole(a))||a.heure.localeCompare(b.heure));
+    for(const t of possibles){
+      const e=rdv.find(x=>pour(x,moi)&&recouvre(x,t)
+        &&!(t.orgAgenda&&t.id===x.id)&&!(ecole(t)&&ecole(x))&&slug(t.texte)!==slug(x.titre));
+      if(!e)continue;
+      if(dispo(autre())==='pris'||rdv.some(x=>x.qui&&pour(x,autre())&&recouvre(x,t)))continue;
+      return {t,e};
+    }
+    return null;
+  }
+  const de=n=>(/^[aeiouyéèêëîïôùûh]/i.test(n)?'d’':'de ')+n;
+  const demandeDe=n=>'Demande '+de(n);
+  const depart=t=>ecole(t)?'Sortie d’école':t.texte;
+  const envoiPossible=()=>LI()?.lie()&&LI().etat!=='refuse';
+  function accueil(){
+    if(!adulte())return null;
+    const q=lect(),a=autre(),n=QUI[a],maintenant=Date.now();
+    const L=relais().filter(t=>t.relais.a===q||t.relais.de===q)
+      .sort((x,y)=>(x.date||'9').localeCompare(y.date||'9')||(x.heure||'24').localeCompare(y.heure||'24'));
+    const recu=L.find(t=>enCours(t)&&t.relais.a===q);
+    const moi=L.filter(t=>t.relais.de===q&&(!t.date||t.date>=aujourd())&&(!t.date||!okH(t.heure)||new Date(t.date+'T'+t.heure).getTime()>maintenant));
+    const refuse=moi.find(t=>t.relais.etat==='refuse'&&!(t.relais.rappel>maintenant)&&(!t.date||t.date===aujourd()||maintenant-t.relais.repondu<3600000));
+    const attente=moi.find(t=>enCours(t));
+    const accepte=moi.find(t=>t.relais.etat==='accepte'&&maintenant-t.relais.repondu<3600000);
+    const t=recu||refuse;
+    function voir(t,etat,kicker,titre,texte,bouton){
+      return {etat,kicker,titre,texte,bouton,action:()=>ouvrirRelais(t.relais.token)};
+    }
+    if(t){
+      const info=[depart(t),dateHeure(t)].filter(Boolean).join(' · ');
+      return recu?voir(t,'recu',demandeDe(n),depart(t),dateHeure(t)||'Votre réponse est attendue.','Voir la demande')
+        :voir(t,'refuse','À organiser',n+' n’est pas disponible',info,'Prévoir un rappel');
+    }
+    const choc=collision();
+    if(choc){
+      const {t,e}=choc,sortie=ecole(t);
+      const reunion=slug(e.titre)==='reunion',fin=okH(e.fin)&&e.fin>e.heure;
+      const texte=(sortie?'L’école finit à ':'À ')+hh(t.heure)+'. '+(reunion?'Votre réunion '+(fin?'se termine':'commence'):e.titre+(fin?' se termine':''))+' à '+hh(fin?e.fin:e.heure)+'.';
+      const titre=sortie?'Qui récupère '+prenomEnfant()+' ?':t.texte;
+      return {etat:'conflit',kicker:minutes(t.heure)<720?'Ce matin':minutes(t.heure)<1080?'Cet après-midi':'Ce soir',
+        titre,texte,bouton:'Demander à '+n,action:()=>{
+          const actuel=adulte()&&collision();
+          if(!actuel||ancre(t)!==ancre(actuel.t)||q!==lect()||a!==autre())return toast('La journée a changé. Vérifiez le programme.');
+          if(!envoiPossible()){show('set');toast('Reliez vos deux téléphones avant de demander un relais.');return}
+          if(t.id)return demander(t.id,source(t));
+          write('taches',uid(),{...t,relais:demande(a)});
+          toast('Relais proposé à '+n+'. En attente de sa réponse.');
+        }};
+    }
+    if(attente)return voir(attente,'attente','Relais demandé','En attente '+de(n),[depart(attente),dateHeure(attente)].filter(Boolean).join(' · '),'Voir la demande');
+    if(accepte)return voir(accepte,'accepte','Relais',n+' a confirmé',[depart(accepte),dateHeure(accepte)].filter(Boolean).join(' · '),'Voir le relais');
+    return null;
+  }
+
+  // Un rendez-vous et une tâche ne doivent jamais être confondus, même si leurs id coïncident.
+  const dlg=document.createElement('dialog');
+  dlg.id='orgRelais';dlg.setAttribute('aria-labelledby','orgTitre');document.body.appendChild(dlg);
+  const quitter=()=>{if(dlg.open)dlg.close();dlg.replaceChildren()};
+  const actionRelais=(k,lib,primaire=false)=>'<button data-choix="'+k+'" class="'+(primaire?'orgValider':'orgSecond')+'">'+esc(lib)+(primaire?'<svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12l6 6 10-12"/></svg>':'')+'</button>';
+  function fil(t){
+    if(!t.date||!okH(t.heure))return '';
+    const q=lect(),d=t.date,soir=ctx.meal(d,'soir'),h=soir?.heure||ctx.hor(q).soir;
+    const tout=[...jour(d).filter(e=>!t.orgAgenda||e.id!==t.id),
+      ...all('taches').filter(e=>e.date===d&&!e.fait&&(t.orgAgenda||e.id!==t.id))];
+    const m=tout.filter(e=>okH(e.heure)&&pour(e,q)).map(e=>[e.heure,e.titre||e.texte]);
+    if(okH(h)&&soir?.plat&&(!soir.convives||soir.convives.includes(q)))m.push([h,'Dîner']);
+    m.sort((a,b)=>a[0].localeCompare(b[0]));
+    const cadres=[m.filter(e=>e[0]<=t.heure).pop(),[t.heure,depart(t),true],m.find(e=>e[0]>t.heure)].filter(Boolean);
+    return '<div class="orgFil"><strong>Votre journée</strong>'+cadres.map(([h,s,on])=>'<div class="orgEtape'+(on?' ici':'')+'"><time>'+hh(h)+'</time><span>'+esc(s)+'</span></div>').join('')+'</div>';
+  }
+  function horaire(t){
+    const maintenant=Date.now(),midi=new Date(aujourd()+'T12:00').getTime(),fin=t.date&&okH(t.heure)?new Date(t.date+'T'+t.heure).getTime():Infinity;
+    if(fin<=maintenant+120000)return null;
+    const a=midi>maintenant+120000&&midi<fin?midi:Math.min(fin-60000,maintenant+1800000);
+    return new Date(Math.floor(a/60000)*60000);
+  }
+  function rappels(q,d,P){
+    for(const t of relais()){
+      const {etat,de,rappel,token}=t.relais;
+      if(etat!=='refuse'||de!==q||!Number.isFinite(rappel)||iso(new Date(rappel))!==d)continue;
+      P.push({id:'relais|'+token,a:rappel,t:'Alfred',b:'Un relais reste à organiser.',relais:token});
+    }
+  }
+  const dateLocale=d=>iso(d)+'T'+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');
+  function ouvrirRelais(token){
+    const t=retrouver(token),me=lect();
+    if(!adulte()||!t)return toast('Demande indisponible sur ce profil.');
+    const r=t.relais,nom=QUI[autre()],recu=r.a===me,attente=enCours(t),refus=!recu&&r.etat==='refuse';
+    const date=horaire(t),heure=date&&dateLocale(date),aMidi=heure===aujourd()+'T12:00';
+    const programme=refus&&r.rappel>Date.now();
+    const decision=attente&&recu;
+    const lib=decision?demandeDe(nom):refus?'Demande de relais':attente?'En attente de réponse':r.etat==='accepte'?'Relais confirmé':'Relais refusé';
+    const sujet=refus?nom+' n’est':String(t.texte||'Relais');
+    const scolaire=ecole(t),ecart=sujet.match(/^(.*?)\s+(à la sortie (?:de l[’']|d[’'])école)$/i);
+    const titre=ecart?esc(ecart[1])+'<br><em>'+esc(ecart[2])+'</em>':esc(sujet)+(refus?'<br><em>pas disponible.</em>':'');
+    const reunion=decision&&scolaire&&t.date&&jour(t.date).find(e=>profilId(e.qui||'')===r.de&&slug(e.titre)==='reunion'&&okH(e.fin)&&e.fin>e.heure&&recouvre(e,t));
+    const statut=refus?(scolaire?'Personne n’a encore confirmé la sortie '+de(prenomEnfant())+'. Le rappel reste actif.':'Le relais pour « '+t.texte+' » reste à organiser.'):decision?(reunion?nom+' est en réunion jusqu’à '+hh(reunion.fin)+'.':nom+' vous propose de prendre le relais.'):
+      attente?'Le relais sera transféré après confirmation '+de(nom)+'.':r.etat==='accepte'?(recu?'Vous prenez le relais.':nom+' s’en charge.'):'Vous avez décliné cette demande.';
+    const hint=decision?(charge(me,t).conflit?'Votre disponibilité est à vérifier. ':'')+(envoiPossible()?nom+' verra votre réponse dans Alfred.':'Votre réponse restera sur ce téléphone.'):'';
+    const ck=ancre(t),precision=[t.lieu,t.repete?'Cette tâche se répète.':''].filter(Boolean).join(' · ');
+    const texteRappel=programme?'Rappel prévu le '+dateFr(iso(new Date(r.rappel)))+' à '+hh(dateLocale(new Date(r.rappel)).slice(11)):aMidi?'À revoir à 12 h':'À revoir à '+hh(heure?.slice(11));
+    const averti=envoiPossible()&&LI().actif()&&ctx.nVoeux(me).agenda!==false;
+    const revoir=refus&&date?'<div class="orgFil orgRevoir"><strong>'+esc(texteRappel)+'</strong><p>'+(averti?'Vous retrouverez la demande dans Alfred.':'Le rappel sera visible dans Alfred à son ouverture.')+'</p><label hidden>Nouvel horaire<input type="datetime-local" value="'+heure+'"></label></div>':'';
+    const valider=refus&&date?actionRelais('rappel',aMidi?'Me le rappeler à midi':'Programmer ce rappel',true)+actionRelais('heure','Changer l’heure'):
+      decision?actionRelais('accepte','Je m’en charge',true)+actionRelais('refuse','Je ne peux pas'):
+      actionRelais('fermer','Fermer',true)+(attente?actionRelais('retirer','Retirer ma demande'):'');
+    if(dlg.open)quitter();
+    dlg.dataset.refus=String(refus);
+    dlg.innerHTML='<div class="orgPage"><header><button aria-label="Retour" data-choix="fermer"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5L8 12l7 7"/></svg></button><strong>'+esc(lib)+'</strong><span aria-hidden="true">'+esc(QUI[me].slice(0,1).toUpperCase())+'</span></header>'+
+      '<section><small>'+esc([refus&&scolaire?'Sortie d’école':'',dateHeure(t)].filter(Boolean).join(' / ')||'Relais')+'</small><h2 id="orgTitre">'+titre+'</h2><p>'+esc(statut)+'</p>'+(precision?'<p>'+esc(precision)+'</p>':'')+'</section>'+
+      (revoir||fil(t))+'<footer><p role="status">'+esc(hint)+'</p>'+valider+'</footer></div>';
+    const msg=dlg.querySelector('[role=status]');
+    dlg.onclick=e=>{
+      const choix=e.target.closest('button[data-choix]')?.dataset.choix;
+      if(!choix)return;
+      if(choix==='fermer')return quitter();
+      const objet=retrouver(token);
+      if(!adulte()||lect()!==me||!objet||ck!==ancre(objet)){
+        quitter();toast('Cette demande a changé. Rouvrez-la pour continuer.');return;
+      }
+      if(choix==='heure'){
+        dlg.querySelector('label').hidden=false;
+        dlg.querySelector('[data-choix=rappel]').firstChild.textContent='Programmer ce rappel';
+        dlg.querySelector('[data-choix=heure]').hidden=true;
+        dlg.querySelector('input').focus();return;
+      }
+      if(choix==='rappel'&&refus){
+        const date=dlg.querySelector('input').value,a=new Date(date).getTime();
+        if(!date||!Number.isFinite(a)||a<Date.now()+60000){msg.textContent='Choisissez un horaire futur, au moins une minute à l’avance.';return}
+        if(t.date&&okH(t.heure)&&a>=new Date(t.date+'T'+t.heure).getTime()){msg.textContent='Choisissez un rappel avant l’échéance.';return}
+        const col=source(t);
+        quitter();
+        write(col,t.id,{...S[col].get(t.id),relais:{...r,rappel:a}});
+        toast('Je vous le rappellerai dans Alfred.');return;
+      }
+      quitter();repondre(t.id,token,choix,source(t));
+    };
+    dlg.showModal();dlg.scrollTop=0;
+  }
+  // Le lien ne transporte que la référence opaque de la demande, sans nom ni consigne.
+  let decompte;
+  function depuisNotif(token){
+    if(!/^[a-z0-9]{6,45}$/i.test(token||''))return;
+    clearTimeout(decompte);
+    let essais=0;
+    function chercher(){
+      if(adulte()&&retrouver(token))return ouvrirRelais(token);
+      if(++essais>10){toast('Relais indisponible. Vérifiez votre profil et la synchronisation dans Maison.');return}
+      if(essais===1||essais===5)LI()?.synchro?.();
+      decompte=setTimeout(chercher,450);
+    }
+    // Une réponse peut concerner un relais local qui apparaît encore en attente.
+    if(LI()?.lie()&&navigator.onLine!==false){
+      const debut=setTimeout(chercher,1500);
+      decompte=debut;
+      LI().synchro().then(()=>{if(decompte===debut){clearTimeout(debut);chercher()}});
+    }else chercher();
+  }
+  navigator.serviceWorker?.addEventListener('message',e=>{
+    if(e.data?.type==='alfred-relais')depuisNotif(e.data.relais);
+  });
+  function depuisURL(){
+    const m=location.hash.match(/^#relais=([a-z0-9]{6,45})$/i);
+    if(!m)return;
+    history.replaceState(history.state,'',location.pathname+location.search);
+    setTimeout(()=>depuisNotif(m[1]),0);
+  }
+  addEventListener('hashchange',depuisURL);
+  depuisURL();
   const dispo=q=>{const d=S.reglages.get('dispo-'+q);return d?.date===aujourd()?d.statut:''};
   function charge(q,t){
     const d=valide(t.date)&&t.date>=aujourd()?t.date:aujourd();
     const pour=e=>!e.qui||profilId(e.qui||'')===q;
     const rdv=jour(d).filter(pour);
     const liste=all('taches').filter(e=>e.id!==t.id&&!e.fait&&e.date===d&&pour(e));
-    const proche=okH(t.heure)&&[...rdv,...liste].some(e=>okH(e.heure)&&Math.abs(minutes(e.heure)-minutes(t.heure))<60);
+    const proche=okH(t.heure)&&[...rdv,...liste].some(e=>recouvre(e,t));
     const jourSem=new Date(d+'T12:00').toLocaleDateString('fr-FR',{weekday:'long'});
     const travail=[].concat(rep(q)?.joursT||[]).some(x=>slug(x)===jourSem);
     const statut=d===aujourd()?dispo(q):'';
@@ -77,19 +281,19 @@ window.installerOrganisation=ctx=>{
   function indication(i){
     const r=i.relais;
     if(!adulte()||!r||i.fait||!ADU.includes(r.a))return '';
-    const msg={attente:'En attente de '+QUI[r.a],accepte:'Relais accepté par '+QUI[r.a],refuse:'Relais refusé par '+QUI[r.a]}[r.etat];
+    const msg={attente:'En attente '+de(QUI[r.a]),accepte:'Relais accepté par '+QUI[r.a],refuse:'Relais refusé par '+QUI[r.a]}[r.etat];
     return msg?' <small class="orgStatut">'+esc(msg)+'</small>':'';
   }
   function enteteTaches(L){
     if(!adulte())return '';
     const moi=lect(),a=autre(),n=QUI[a],r=dispo(moi);
-    const demandes=L.filter(t=>enCours(t)&&(t.relais.a===moi||t.relais.de===moi));
+    const demandes=[...L,...autresDemandes()].filter(t=>enCours(t)&&(t.relais.a===moi||t.relais.de===moi));
     const messages=demandes.map(t=>{
       const recu=t.relais.a===moi,action=(k,label,c)=>bouton(k,label,t.id,c,t.relais.token);
       const infos=[dateFr(t.date),t.heure,t.repete?'Tâche récurrente':'',recu?charge(moi,t).raison:''].filter(Boolean).join(' · ');
-      return `<article class="orgCarte"><small class="orgStatut">${recu?esc(n)+' vous demande un relais':'En attente de '+esc(n)}</small>
+      return `<article class="orgCarte"><small class="orgStatut">${recu?esc(n)+' vous demande un relais':'En attente '+esc(de(n))}</small>
         <strong>${esc(t.texte)}</strong>${infos?'<small>'+esc(infos)+'</small>':''}
-        <div class="orgActions">${recu?action('accepte','Accepter','solid')+action('refuse','Refuser'):action('retirer','Retirer ma demande')}</div></article>`;
+        <div class="orgActions">${action('detail','Voir le relais')}${recu?action('accepte','Accepter','solid')+action('refuse','Refuser'):action('retirer','Retirer ma demande')}</div></article>`;
     }).join('');
     const candidats=L.filter(t=>!t.fait&&!enCours(t)&&!t.relais&&(!t.qui||profilId(t.qui||'')===moi)&&(!t.date||t.date<=iso(plus(7))));
     let suggestion='';
@@ -138,7 +342,7 @@ window.installerOrganisation=ctx=>{
   function bilan(q=lect()){
     const b={demandes:0,enAttente:0,echeances:0,retards:0,prochaine:''};
     if(!adulte()||q!==lect())return b;
-    for(const t of all('taches').filter(enCours)){
+    for(const t of relais().filter(enCours)){
       if(t.relais.a===q)b.demandes++;
       if(t.relais.de===q)b.enAttente++;
     }
@@ -322,7 +526,11 @@ window.installerOrganisation=ctx=>{
         const t=S.taches.get(id);
         if(t&&!t.fait&&!t.qui&&!t.relais)write('taches',id,{...t,qui:QUI[lect()]});
       }
-      if(['accepte','refuse','retirer'].includes(k))repondre(id,token,k);
+      if(k==='detail')ouvrirRelais(token);
+      if(['accepte','refuse','retirer'].includes(k)){
+        const t=retrouver(token);
+        if(t?.id===id)repondre(id,token,k,source(t));
+      }
       return;
     }
     if(ctx.panel!=='dossiers')return;
@@ -383,9 +591,9 @@ window.installerOrganisation=ctx=>{
       return true;
     }
     if(/^(?:(?:ouvre|montre|affiche)(?:-moi)?-)?(?:(?:mes|les)-)?(?:demandes?-de-relais|relais|passages?-de-relais)$/.test(s)){
-      show('taches');return true;
+      const r=accueil();if(r&&r.etat!=='conflit')r.action();else show('taches');return true;
     }
     return relaisVocal(t);
   }
-  return {dossiers,sousTitre,bilan,voix,dePhoto,attribuer,demander,proposition,changement,indication,enteteTaches,consentement};
+  return {accueil,rappels,dossiers,sousTitre,bilan,voix,dePhoto,attribuer,demander,proposition,changement,indication,enteteTaches,consentement};
 };

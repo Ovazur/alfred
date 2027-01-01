@@ -28,3 +28,9 @@
 .mem-pied{margin:12px 0 0}
 .mem-pied button{width:100%;min-height:52px}
 .mem>.mem-danger{width:100%;margin-top:8px}
+.mem-habitude{border:1px solid var(--trait);gap:8px}
+.mem-habitude small{color:var(--ton);font-weight:650;font-size:13px;letter-spacing:.015em}
+.mem-habitude strong{font-family:var(--titre-apple,ui-serif,Georgia,serif);font-size:25px;line-height:1.12;font-weight:500;letter-spacing:-.03em}
+.mem-habitude summary{color:var(--ton);cursor:pointer;padding:11px 0;min-height:44px;font-size:15px;font-weight:600}
+.mem-habitude button{min-height:44px}
+.mem-habitude .mem-actions{display:grid;grid-template-columns:1fr}

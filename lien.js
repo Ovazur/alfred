@@ -57,7 +57,7 @@ const Z=A.lien={
   async renouveler(qui){if(!Z.actif())return;const s=await abo();if(!s)return Z.activer(qui).catch(()=>{});if(lire('lien.qui','')!==qui||Date.now()-lire('lien.quand',0)>864e5){await post('appareil',{id:L.id,qui,abonnement:s.toJSON()}).then(()=>{ecrire('lien.qui',qui);ecrire('lien.quand',Date.now())},()=>{})}},
   async couper(){const s=await abo();await post('oublier',{id:L.id}).catch(()=>{});await s?.unsubscribe().catch(()=>{});ecrire('lien.notif',false)},
   async prevenir(qui,o,moi){return post('prevenir',{qui,c:await ferme(o,'notif'),sauf:moi?'':L.id})},
-  async programme(qui,M){if(!L)return;const s=JSON.stringify(M);if(prog[qui]===s)return;const liste=[];for(const m of M.slice(0,60))liste.push({id:await cache('n|'+m.id),a:m.a,c:await ferme({t:m.t,b:m.b},'notif')});await post('programme',{qui,liste});prog[qui]=s}};
+  async programme(qui,M){if(!L)return;const s=JSON.stringify(M);if(prog[qui]===s)return;const liste=[];for(const m of M.slice(0,60))liste.push({id:await cache('n|'+m.id),a:m.a,c:await ferme({t:m.t,b:m.b,relais:m.relais},'notif')});await post('programme',{qui,liste});prog[qui]=s}};
 A.surPoser=marque;
 addEventListener('online',()=>bientot(200));document.addEventListener('visibilitychange',()=>{if(!document.hidden)bientot(150)});
 setInterval(()=>{if(L&&!document.hidden&&navigator.onLine!==false&&etat!=='refuse')synchro()},5000);

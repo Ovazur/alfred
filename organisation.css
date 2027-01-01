@@ -19,3 +19,38 @@
 #orgPhoto[hidden]{display:none}
 #revue .orgInfo{margin:12px 0 0}
 @media(max-width:350px){.org .plan{grid-template-columns:1fr}}
+
+/* Le relais s'ouvre au-dessus de l'écran d'origine sans perdre la saisie en cours. */
+#orgRelais{--r-vert:#286659;--r-teinte:#e1f1e8;--r-fil:#f1f1e9;--r-ligne:#abc6b9;box-sizing:border-box;position:fixed;inset:0;width:100%;height:100%;max-width:100%;max-height:100%;margin:auto;padding:0;border:none;background:#fcfaf6;color:#24222a;color-scheme:light;overscroll-behavior:contain;overflow:auto;-webkit-overflow-scrolling:touch;font:400 17px/1.4 var(--police-apple,-apple-system,BlinkMacSystemFont,system-ui,sans-serif);letter-spacing:-.014em;overflow-wrap:anywhere}
+#orgRelais::backdrop{background:#12141d75}
+#orgRelais[data-refus=true]{--r-vert:#79233c;--r-teinte:#f6e8e8;--r-fil:#f2ece5}
+#orgRelais .orgPage{display:flex;flex-direction:column;min-height:100%;gap:clamp(22px,6.1vh,52px);padding:calc(max(18px,var(--st,0px)) + 14px) 24px calc(max(12px,var(--sb,0px)) + 28px)}
+#orgRelais header{display:grid;grid-template-columns:44px auto 44px;align-items:center;text-align:center;gap:8px;letter-spacing:-.022em;margin:0 -2px}
+#orgRelais header button,#orgRelais header span{border-radius:50%;width:44px;height:44px;display:grid;place-items:center;padding:0;background:#f0ede7}
+#orgRelais header span{font-weight:650;color:var(--r-vert);background:var(--r-teinte)}
+#orgRelais section small{display:block;color:var(--r-vert);font-weight:700;letter-spacing:.13em;text-transform:uppercase;font-size:11.5px;line-height:1.55}
+#orgRelais h2{margin:18px 0 23px -1px;font-family:var(--titre-apple,ui-serif,Georgia,serif);font-size:clamp(32px,9.5vw,39px);line-height:1.12;font-weight:450;letter-spacing:-.043em;text-wrap:balance}
+#orgRelais h2 em{font-weight:inherit;color:var(--r-vert);font-style:italic}
+#orgRelais [role=status]{min-height:1.4em;font-size:15px;text-align:center;color:#69636a;margin:0 0 24px}
+#orgRelais .orgFil{padding:21px 22px 15px;border-radius:26px;margin:0 -2px;background:var(--r-fil)}
+#orgRelais .orgFil strong{display:block;font-size:18px;letter-spacing:-.025em;font-weight:660;margin-bottom:12px}
+#orgRelais .orgEtape{display:grid;align-items:center;grid-template-columns:83px 1fr;padding:9px 0 9px 33px;min-height:46px;font-size:16px;position:relative}
+#orgRelais .orgEtape time{font-size:15px;color:#68656c;white-space:nowrap;font-variant-numeric:tabular-nums}
+#orgRelais .orgEtape::before,#orgRelais .orgEtape::after{content:"";position:absolute}
+#orgRelais .orgEtape::before{inset:0 auto 0 9px;width:2px;background:var(--r-ligne)}
+#orgRelais .orgEtape:first-of-type::before{top:50%}
+#orgRelais .orgEtape:last-of-type::before{bottom:50%}
+#orgRelais .orgEtape::after{top:50%;left:10px;width:8px;height:8px;border:1.4px solid var(--r-vert);background:#fcfaf6;border-radius:50%;transform:translate(-50%,-50%)}
+#orgRelais .orgEtape.ici,#orgRelais .orgEtape.ici time{color:var(--r-vert);font-weight:660}
+#orgRelais .orgEtape.ici::after{border-width:6px;width:5px;height:5px}
+#orgRelais .orgRevoir{padding:26px 22px}
+#orgRelais .orgRevoir label{display:grid;gap:6px;margin-top:18px;font-size:15px}
+#orgRelais .orgRevoir input{width:100%;max-width:100%;background:#fff;font-size:16px}
+#orgRelais footer{margin-top:auto;display:block}
+#orgRelais footer button{display:block;position:relative;width:100%;font-weight:650;letter-spacing:-.018em}
+#orgRelais footer .orgValider{border-radius:40px;padding:13px 44px;min-height:57px;background:var(--r-vert);color:white}
+#orgRelais footer .orgValider svg{position:absolute;top:50%;right:22px;transform:translateY(-50%)}
+#orgRelais footer .orgSecond{margin-top:14px;color:var(--r-vert);font-size:16px;min-height:48px}
+@media(min-width:650px){#orgRelais{max-width:455px;max-height:min(840px,94%);border-radius:32px}}
+@media(max-height:740px){#orgRelais .orgPage{gap:20px;padding:calc(10px + var(--st,0px)) 20px max(16px,var(--sb,0px))}#orgRelais h2{margin-top:14px;margin-bottom:15px}#orgRelais .orgFil{padding-block:14px}#orgRelais .orgEtape{min-height:40px}#orgRelais [role=status]{margin-bottom:13px}}
+@media(prefers-reduced-motion:no-preference){#orgRelais[open]{animation:orgEntree .28s cubic-bezier(.22,.62,.35,1)}@keyframes orgEntree{from{transform:translateY(18px);opacity:0}to{transform:translateY(0);opacity:1}}}
