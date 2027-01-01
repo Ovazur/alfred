@@ -21,6 +21,7 @@ button{font:inherit;font-weight:600;border:0;border-radius:14px;min-height:50px;
 <body>
 <main id="inst" hidden>
 <h1>Installer Alfred</h1><p>À faire une seule fois sur cet appareil. Tout reste dans ce navigateur, rien n’est envoyé sur GitHub.</p>
+<h2>Rejoindre un foyer</h2><p>Alfred est déjà sur l’autre téléphone ? Collez ici l’invitation reçue : les prénoms, les repas, les courses et l’agenda arrivent tout seuls.</p><label>Invitation<input id="iv" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="ALFRED1…"></label><div class="r"><button class="s" id="rj">Rejoindre</button></div><output id="oj"></output>
 <h2>Votre foyer</h2><p>Si vous avez un fichier de sauvegarde, il remplit cette partie et la voix.</p>
 <label>Fichier de sauvegarde<input type="file" id="fi" accept=".json,application/json"></label>
 <div class="d"><label>Adulte principal<input id="a1" autocomplete="off"></label><label>Deuxième adulte<input id="a2" autocomplete="off"></label><label>Enfant<input id="en" autocomplete="off"></label><label>Son âge<input id="ag" type="number" min="1" max="17"></label></div>
@@ -33,7 +34,7 @@ button{font:inherit;font-weight:600;border:0;border-radius:14px;min-height:50px;
 <div class="r"><button class="s" id="tc">Tester l’intelligence</button></div><output id="oc"></output>
 <div class="r" style="margin-top:34px"><button id="go">Ouvrir Alfred</button><button class="s" id="ex">Copier la sauvegarde</button></div><output id="og"></output><p id="cs"></p>
 </main>
-<script src="plateforme.js?v=9"></script>
+<script src="plateforme.js?v=10"></script><script src="lien.js?v=1"></script>
 <script>
 {
 const A=window.ALFRED,$=i=>document.getElementById(i),norm=s=>String(s).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'')||'x';
@@ -46,6 +47,7 @@ async function ouvrir(){
   window.ALFRED_NOMS=x=>x.replace(/__(A1|A2|ENF|VILLE|AGE)__/g,(_,k)=>prop(M[k])).replace(/__(a1|a2|enf)__/g,(_,k)=>S[k]);
   const h=window.ALFRED_NOMS(t);document.open();document.write(h);document.close()}
 $('fi').onchange=async e=>{try{garder();A.importer(await e.target.files[0].text());remplir();$('og').textContent='Sauvegarde chargée.'}catch(x){$('og').textContent=x.message}};
+$('rj').onclick=async()=>{$('oj').textContent='Un instant…';try{await A.lien.rejoindre($('iv').value);$('iv').value='';remplir();$('oj').textContent='C’est relié. Il reste les deux clés, puis « Ouvrir Alfred ».'}catch(x){$('oj').textContent=x.message}};
 $('tv').onclick=async()=>{garder();$('ov').textContent='Un instant…';try{await A.testVoix();$('ov').textContent='Voix prête.'}catch(e){$('ov').textContent=dire(e)}};
 $('tc').onclick=async()=>{garder();$('oc').textContent='Un instant…';try{await A.testClaude();$('oc').textContent='Intelligence prête.'}catch(e){$('oc').textContent=dire(e)}};
 $('ex').onclick=()=>navigator.clipboard.writeText(A.exporter()).then(()=>$('og').textContent='Sauvegarde copiée. Collez-la dans une note. Les clés n’y sont pas.',()=>$('og').textContent='Copie refusée');

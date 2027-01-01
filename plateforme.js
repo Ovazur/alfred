@@ -12,7 +12,7 @@ const COL='alfred.db.',abos=new Map(),canal='BroadcastChannel'in window?new Broa
 const coll=c=>{try{return JSON.parse(localStorage.getItem(COL+c))||{}}catch{return{}}};
 const dire=c=>(abos.get(c)||[]).forEach(f=>f({docs:Object.entries(coll(c)).map(([id,v])=>({id,data:()=>v}))}));
 if(canal)canal.onmessage=e=>dire(e.data);
-const poser=(p,v)=>{const[c,id]=p.split('/'),o=coll(c);if(v)o[id]=v;else delete o[id];localStorage.setItem(COL+c,JSON.stringify(o));canal?.postMessage(c);dire(c)};
+const poser=(p,v)=>{const[c,id]=p.split('/'),o=coll(c);if(v)o[id]=v;else delete o[id];localStorage.setItem(COL+c,JSON.stringify(o));canal?.postMessage(c);dire(c);window.ALFRED?.surPoser?.(p)};
 const db={doc:p=>({set:async v=>poser(p,v),delete:async()=>poser(p,null)}),collection:c=>({onSnapshot(f){abos.set(c,[...(abos.get(c)||[]),f]);setTimeout(()=>dire(c))}})};
 /* ---------- intelligence ---------- */
 const PRIX={'claude-sonnet-5-6':[2,10,2.5,.1],'claude-opus-5-6':[4,20,5,.4]};
@@ -103,10 +103,10 @@ function arret(){abandon?.abort();srcs.forEach(s=>{try{s.onended=null;s.stop()}c
 window.claude={use:async n=>({db,sample,tts})[n]??null};
 /* ---------- installation, sauvegarde ---------- */
 const TOUT=['menu','courses','stock','recettes','taches','memoire','agenda','notes','favoris','reglages','profils'];
-window.ALFRED={reveil,lire,ecrire,cles,conso,foyer:()=>lire('foyer',null),
+window.ALFRED={brut:coll,dire:c=>{canal?.postMessage(c);dire(c)},poserBrut:(c,id,v)=>{const o=coll(c);if(v)o[id]=v;else delete o[id];localStorage.setItem(COL+c,JSON.stringify(o))},reveil,lire,ecrire,cles,conso,foyer:()=>lire('foyer',null),
   exporter:()=>JSON.stringify({alfred:1,foyer:lire('foyer',null),voix:cles().voix,donnees:Object.fromEntries(TOUT.map(c=>[c,coll(c)]))},null,1),
   importer(t){const j=JSON.parse(t);if(j.alfred!==1||!j.donnees)throw Error('Ce fichier n’est pas une sauvegarde d’Alfred');if(j.foyer)ecrire('foyer',{...j.foyer,...Object.fromEntries(Object.entries(lire('foyer',{})).filter(([,v])=>v))});if(j.voix)ecrire('cles',{...cles(),voix:j.voix});/* on complète sans effacer : pratique entre deux téléphones */
-    for(const c of TOUT)if(j.donnees[c]){const ici=coll(c),la=j.donnees[c];for(const id in la)if(!(c==='profils'&&ici[id]?.t>(la[id]?.t||0)))ici[id]=la[id];localStorage.setItem(COL+c,JSON.stringify(ici))}},
+    for(const c of TOUT)if(j.donnees[c]){const ici=coll(c),la=j.donnees[c];for(const id in la)if(!(c==='profils'&&ici[id]?.t>(la[id]?.t||0)))ici[id]=la[id];localStorage.setItem(COL+c,JSON.stringify(ici));for(const id in la)window.ALFRED.surPoser?.(c+'/'+id)}},
   async testVoix(){reveil();await tts.speak('Alfred, à votre service.')},
   async testClaude(){const r=await sample('Réponds uniquement : prêt');return r.text}};
 navigator.storage?.persist?.().catch(()=>{});
