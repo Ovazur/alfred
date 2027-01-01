@@ -209,6 +209,16 @@ body.cuisine #orb{left:auto;right:24px;background:var(--creux)}@media(min-width:
 #coulisses{position:fixed;left:0;top:0;width:2px;height:2px;overflow:hidden;opacity:.01;pointer-events:none;z-index:-2}#coulisses video{position:absolute;width:2px;height:2px}
 #obj>div{width:31vmin;max-width:142px}
 body.scene{--fond:#f7efde;--creux:#ede2cc}
+/* la carte de visite : Madame ou Monsieur, puis le nom, puis Alfred la range dans sa poche */
+#scC .civ{display:grid;grid-template-columns:1fr 1fr;gap:12px}#scC .civ button{min-height:92px;border-radius:22px;background:var(--carte);border:1px solid var(--trait);font-size:25px;font-weight:700;letter-spacing:-.025em;transition:transform .18s,background .2s,color .2s}#scC .civ button:active,#scC .civ [aria-pressed=true]{background:var(--plein);color:#fff;transform:scale(.97)}
+#scK{position:fixed;z-index:15;left:50%;top:calc(66px + var(--st));width:min(calc(100vw - 44px),400px);transform:translate(-50%,0);transition:transform .75s cubic-bezier(.2,.9,.25,1),opacity .5s}
+#scK.ne{opacity:0;transform:translate(-50%,46vh) scale(.72) rotate(-5deg)}#scK.poche{opacity:0;transition:transform .85s cubic-bezier(.55,0,.3,1),opacity .25s .62s}
+#scK form{background:#fffdf7;border-radius:16px;padding:20px 22px 22px;text-align:center;position:relative;box-shadow:0 1px 0 #fff inset,0 18px 44px #5b431f38}#scK form::before{content:"";position:absolute;inset:8px;border:1px solid #d3b06a8c;border-radius:10px;pointer-events:none}
+#scK .cv{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;font-size:19px;font-weight:600;color:var(--ton);background:none}
+#scK input{width:100%;border:0;background:none;text-align:center;font-weight:700;letter-spacing:-.03em;font-size:34px;min-height:54px;padding:0;color:var(--encre,inherit);caret-color:var(--ton);outline:0;box-shadow:none}#scK input::placeholder{color:#a89878;font-weight:600;opacity:1}
+#scK .fil{display:block;height:2px;border-radius:2px;background:#d3b06a;width:64%;margin:4px auto 0;transform:scaleX(.18);transition:transform .8s cubic-bezier(.2,.9,.25,1)}#scK.ecrite .fil{transform:none}
+#scK .ok{margin-top:14px;width:100%;min-height:56px;border-radius:18px;font-size:19px;transition:opacity .25s}#scK .ok:disabled{opacity:.4}#scK .mod{display:none;margin:12px auto 0;min-height:44px;padding:0 18px;color:var(--ton);font-weight:600;background:none}
+#scK.ecrite .mod{display:block}#scK.ecrite input,#scK.ecrite .cv{pointer-events:none}
 /* photo : Alfred lit, propose, et n'inscrit qu'après accord */
 .enfant #photoBtn{display:none}.revue .carton{display:block;max-height:60vh;padding-bottom:18px}.revue #phrase,.revue #state{opacity:0;pointer-events:none}.revue #timers,.revue .hints,.revue .talk,.revue #carte,.revue .ask{display:none!important}.revue .onglets{border-color:transparent}
 #revue h3{font-size:24px;line-height:1.15;letter-spacing:-.02em;font-weight:700;text-wrap:balance}#revue h4{margin:18px 0 2px;font-size:15px;font-weight:600;color:var(--ton)}#revue .doute{color:var(--doux);font-size:15px;margin-top:6px}
@@ -861,21 +871,43 @@ function rideau(avant){const e=$('rid');e.hidden=false;e.className='';avant?.();
 const COURT=['allergies','regime','aimePas','aime','tempsSoir','hSoir','pese','proactif'];
 
 const choix=()=>new Promise(r=>{sc.choix=r});
-$('scC').onclick=e=>{const b=e.target.closest('[data-c]');if(b&&sc?.choix){note([660],.03,.09);const f=sc.choix;sc.choix=null;f(b.dataset.c)}
-  const v=e.target.closest('[data-v]');if(v)$('scC').querySelectorAll('[data-v]').forEach(x=>x.setAttribute('aria-pressed',x===v))};
-$('scC').onsubmit=e=>{e.preventDefault();const c=$('scC').querySelector('[data-v][aria-pressed=true]')?.dataset.v;if(!c){$('scQ').textContent='Madame, ou Monsieur ?';return}const f=sc?.choix;if(f){sc.choix=null;document.activeElement?.blur();amorceFilm(c);f({c,f:$('scN').value.trim().replace(/[<>"]/g,'').slice(0,40)})}};
+$('scC').onclick=e=>{const b=e.target.closest('[data-c]');if(b&&sc?.choix){note([660],.03,.09);const f=sc.choix;sc.choix=null;f(b.dataset.c)}};
+/* Alfred demande comment vous annoncer : un toucher, un nom, et il range votre carte dans sa poche */
+async function presentez(q){
+  const n=sc.n,la=()=>sc?.n===n;let c=civ(q);
+  scTitre('Comment dois-je vous annoncer ?');scCarte(`<div class="civ">${['Madame','Monsieur'].map(v=>`<button type="button" data-v="${v}" aria-pressed="false">${v}</button>`).join('')}</div>`);
+  const k=document.createElement('div');k.id='scK';k.className='ne';
+  k.innerHTML='<form autocomplete="off"><button type="button" class="cv" aria-label="Changer entre Madame et Monsieur"></button><input id="scN" autocomplete="family-name" autocapitalize="words" autocorrect="off" spellcheck="false" enterkeyhint="done" maxlength="40" placeholder="Votre nom" aria-label="Votre nom de famille"><i class="fil"></i><button class="solid ok">C’est bien moi</button></form><button type="button" class="mod">Modifier</button>';
+  $('scK')?.remove();document.body.append(k);const N=k.querySelector('input'),ok=k.querySelector('.ok'),cv=k.querySelector('.cv'),net=()=>N.value.replace(/[<>"]/g,'').replace(/\s+/g,' ').trim();
+  const taille=()=>{const l=N.value.length;N.style.fontSize=(l>20?20:l>15?25:l>11?30:34)+'px';ok.disabled=!net();cv.textContent=c};N.oninput=taille;N.value=famille();taille();
+  const d=dit('Enchanté. Comment dois-je vous annoncer ?');
+  /* le premier toucher ouvre aussi le clavier : il faut le faire sans attendre */
+  let fini;const suite=()=>new Promise(r=>fini=r);
+  const montre=()=>{scTitre('');scCarte('');k.classList.remove('ne','ecrite');ok.hidden=false;N.readOnly=false;if(!net())N.focus({preventScroll:true})};
+  const pret_=suite();
+  $('scC').querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>{if(c&&b.getAttribute('aria-pressed')==='true')return;c=b.dataset.v;b.setAttribute('aria-pressed',true);note([523,659],.04,.16);hush();taille();amorceFilm(c);void k.offsetWidth;montre();if(net())fini()});
+  cv.onclick=()=>{c=c==='Madame'?'Monsieur':'Madame';note([660],.03,.09);taille()};
+  k.querySelector('form').onsubmit=e=>{e.preventDefault();if(!net())return N.focus();amorceFilm(c);N.blur();note([660],.03,.09);fini()};
+  let modif=false;k.querySelector('.mod').onclick=()=>{modif=true;hush();k.classList.remove('ecrite');ok.hidden=false;N.readOnly=false;N.focus({preventScroll:true});N.select()};
+  await pret_;await d;
+  for(;;){if(!la()){k.remove();return null}
+    modif=false;const nom=net(),attend=suite();N.value=nom;taille();N.readOnly=true;ok.hidden=true;k.classList.add('ecrite');scrollTo(0,0);mine('joie',2400);
+    await dit((c==='Madame'?'Madame ':'Monsieur ')+nom+'. C’est un honneur.');if(!modif)await pose(1100);if(!la()){k.remove();return null}
+    if(modif){await attend;continue}
+    /* la carte rejoint la poche de poitrine */
+    const R=k.getBoundingClientRect(),H=innerHeight,W=Math.min(innerWidth,H*.5625);k.classList.add('poche');k.style.transform=`translate(-50%,0) translate(${W*.23}px,${H*.705-R.top-R.height/2}px) scale(.1) rotate(8deg)`;note([784,988],.04,.25);await pose(900);k.remove();return{c,f:nom}}}
 $('scX').onclick=()=>{if(sc){sc.saut=true;hush()}};
 function scOuvre(){ /* le décor est posé tout de suite, avant le premier toucher */
   document.body.classList.add('scene');for(const i of['sc','scF','scS','scV','scM'])$(i).hidden=false;film=null;$('scV').classList.add('off');const c0=cfg.nom&&civ(lect());if(FILMS[c0]&&$('scV').dataset.c!==c0){$('scV').dataset.c=c0;$('scV').src=FILMS[c0]}$('scS').classList.remove('off');$('scG').style.opacity=0;$('scX').hidden=true;$('scT').textContent='';scNe=0;scCam=scBut=0}
-function scFerme(){scOrbite([]);scLignes([]);$('scC').classList.add('off');sc=null;for(const i of['sc','scF','scS','scV','scM'])$(i).hidden=true;$('scV').pause();$('scM').innerHTML='';film=null;$('scC').innerHTML='';document.body.classList.remove('scene');clearTimeout(cT)}
-async function scene(q,seuil){
+function scFerme(){scOrbite([]);scLignes([]);$('scC').classList.add('off');sc=null;for(const i of['sc','scF','scS','scV','scM'])$(i).hidden=true;$('scV').pause();$('scM').innerHTML='';film=null;$('scC').innerHTML='';$('scK')?.remove();document.body.classList.remove('scene');clearTimeout(cT)}
+async function scene(q,seuil,refait){
   hush();veilleStop();if(panel)hide();$('cook').hidden=true;const n=(sc?.n||0)+Date.now();sc={n,saut:false};const la=()=>sc?.n===n;
   scOuvre();
   if(seuil)await new Promise(r=>$('scGo').onclick=()=>{wake();if(q&&civ(q)&&famille())amorceFilm(civ(q));window.ALFRED.reveil();r()});else await pose(250);
   if(!la())return;
   $('scS').classList.add('off');sc.t0=performance.now();note([392,523,659],.05,.5);
   const prenom=q=>QUI[q],a=()=>nomme(q),b=()=>nomme(q,1),c=()=>nomme(q,2);
-  const direct=q&&civ(q)&&famille()&&FILMS[civ(q)];
+  const direct=!refait&&q&&civ(q)&&famille()&&FILMS[civ(q)];
   const un=q?'Bienvenue'+(civ(q)?', '+b():'')+'. Je me prénomme Alfred, et j’ai l’honneur d’être votre majordome.':'Soyez les bienvenus. Je me prénomme Alfred, et j’ai l’honneur d’être votre majordome. À qui ai-je le plaisir de m’adresser ?';
   if(!direct&&cfg.voix==='eleven'&&!cfg.muet)tts?.prepare?.(un,scVite());
   if(!direct){sc.vuCorps=true;await pose(2500);if(!la())return;mine('joie',2600);scTitre('Bienvenue')}
@@ -884,9 +916,8 @@ async function scene(q,seuil){
     if(q==='__enf__'){scFerme();return devenir(QUI[q])}}
   else if(FILMS[civ(q)]||!civ(q)||!famille()){const d=dit(civ(q)?un:'Bienvenue. Je me prénomme Alfred, et j’ai l’honneur d’être votre majordome.');await d}else await dit(un);
   if(!la())return;
-  if(!civ(q)||!famille()){
-    scTitre('');scCarte(`<form autocomplete="off"><div class="qui">${['Madame','Monsieur'].map(v=>`<button type="button" data-v="${v}" aria-pressed="${civ(q)===v}">${v}</button>`).join('')}</div><input id="scN" autocomplete="off" autocapitalize="words" placeholder="Votre nom de famille" aria-label="Votre nom de famille" value="${esc(famille())}"><p id="scQ" class="void" style="padding:0" hidden></p><button class="solid">C’est noté, Alfred</button></form>`);
-    const d=dit('Enchanté. Comment dois-je vous annoncer ?');const r=await choix();if(!la())return;hush();await d;
+  if(refait||!civ(q)||!famille()){
+    const r=await presentez(q);if(!la()||!r)return;
     if(r.f)window.ALFRED.ecrire('foyer',{...(window.ALFRED.foyer()||{}),famille:r.f});
     const o=S.profils.get(q)||{i:0};write('profils',q,{...o,rep:{adresse:'Vouvoiement',...(o.rep||{}),appel:r.c},t:Date.now()});accueil()}
   scCarte('');scTitre('');sc.saut=false;
@@ -1118,7 +1149,7 @@ $('body').addEventListener('change',e=>{const t=e.target;
 });
 $('body').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
   if(b.dataset.ent&&S.profils.get(b.dataset.ent)?.court)write('profils',b.dataset.ent,{...S.profils.get(b.dataset.ent),court:false});
-  if(b.id==='sPres'){wake();return scene(estEnf()||!cfg.nom?null:lect())}
+  if(b.id==='sPres'){wake();return scene(estEnf()||!cfg.nom?null:lect(),false,true)}
   if(b.dataset.va)return show(b.dataset.va);
   if(b.dataset.idee){const h=H[b.dataset.idee];hide();wake();texte(false);return ask(h[1])}
   if(b.dataset.dev){hide();return devenir(b.dataset.dev)}
