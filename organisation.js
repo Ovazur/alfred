@@ -115,7 +115,7 @@ window.installerOrganisation=ctx=>{
     const accepte=moi.find(t=>t.relais.etat==='accepte'&&maintenant-t.relais.repondu<3600000);
     const t=recu||refuse;
     function voir(t,etat,kicker,titre,texte,bouton){
-      return {etat,kicker,titre,texte,bouton,action:()=>ouvrirRelais(t.relais.token)};
+      return {etat,date:t.date,horaire:t.heure,kicker,titre,texte,bouton,action:()=>ouvrirRelais(t.relais.token)};
     }
     if(t){
       const info=[depart(t),dateHeure(t)].filter(Boolean).join(' · ');
@@ -128,7 +128,8 @@ window.installerOrganisation=ctx=>{
       const reunion=slug(e.titre)==='reunion',fin=okH(e.fin)&&e.fin>e.heure;
       const texte=(sortie?'L’école finit à ':'À ')+hh(t.heure)+'. '+(reunion?'Votre réunion '+(fin?'se termine':'commence'):e.titre+(fin?' se termine':''))+' à '+hh(fin?e.fin:e.heure)+'.';
       const titre=sortie?'Qui récupère '+prenomEnfant()+' ?':t.texte;
-      return {etat:'conflit',kicker:minutes(t.heure)<720?'Ce matin':minutes(t.heure)<1080?'Cet après-midi':'Ce soir',
+      return {etat:'conflit',date:t.date,horaire:t.heure,sujet:[t.texte,t.lieu,t.repete?'Cette tâche se répète.':''].filter(Boolean).join(' · '),destinataire:n,
+        libelles:fin||e.heure===t.heure?[e.titre,depart(t)]:null,kicker:minutes(t.heure)<720?'Ce matin':minutes(t.heure)<1080?'Cet après-midi':'Ce soir',
         titre,texte,bouton:'Demander à '+n,action:()=>{
           const actuel=adulte()&&collision();
           if(!actuel||ancre(t)!==ancre(actuel.t)||q!==lect()||a!==autre())return toast('La journée a changé. Vérifiez le programme.');
@@ -184,8 +185,7 @@ window.installerOrganisation=ctx=>{
     const sujet=refus?nom+' n’est':String(t.texte||'Relais');
     const scolaire=ecole(t),ecart=sujet.match(/^(.*?)\s+(à la sortie (?:de l[’']|d[’'])école)$/i);
     const titre=ecart?esc(ecart[1])+'<br><em>'+esc(ecart[2])+'</em>':esc(sujet)+(refus?'<br><em>pas disponible.</em>':'');
-    const reunion=decision&&scolaire&&t.date&&jour(t.date).find(e=>profilId(e.qui||'')===r.de&&slug(e.titre)==='reunion'&&okH(e.fin)&&e.fin>e.heure&&recouvre(e,t));
-    const statut=refus?(scolaire?'Personne n’a encore confirmé la sortie '+de(prenomEnfant())+'. Le rappel reste actif.':'Le relais pour « '+t.texte+' » reste à organiser.'):decision?(reunion?nom+' est en réunion jusqu’à '+hh(reunion.fin)+'.':nom+' vous propose de prendre le relais.'):
+    const statut=refus?(scolaire?'Personne n’a encore confirmé la sortie '+de(prenomEnfant())+'. Le rappel reste actif.':'Le relais pour « '+t.texte+' » reste à organiser.'):decision?nom+' vous propose de prendre le relais.':
       attente?'Le relais sera transféré après confirmation '+de(nom)+'.':r.etat==='accepte'?(recu?'Vous prenez le relais.':nom+' s’en charge.'):'Vous avez décliné cette demande.';
     const hint=decision?(charge(me,t).conflit?'Votre disponibilité est à vérifier. ':'')+(envoiPossible()?nom+' verra votre réponse dans Alfred.':'Votre réponse restera sur ce téléphone.'):'';
     const ck=ancre(t),precision=[t.lieu,t.repete?'Cette tâche se répète.':''].filter(Boolean).join(' · ');

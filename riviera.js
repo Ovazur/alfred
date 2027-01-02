@@ -11,6 +11,7 @@ window.installerRiviera=function(c){
   const cote=()=>cfg.nom===QUI[lect()]&&!estEnf();
   const icone=(d,v=24)=>'<svg viewBox="0 0 '+v+' '+v+'" aria-hidden="true"><path d="'+d+'"/></svg>';
   const chemins={
+    dossiers:'M6 3h8l5 5v13H5V3h1M14 3v5h5m-10 5h6m-6 4h4',
     rythme:'M20 9a8.6 8.6 0 1 0 .1 5M21 5v5h-5',
     leger:'M12 20S2 14 2 8a5.4 5.4 0 0 1 10-2 5.4 5.4 0 0 1 10 2c0 6-10 12-10 12Z',
     retard:'M21 12a9 9 0 1 1-9-9 9 9 0 0 1 9 9Zm-9-6v6l4 2',
@@ -51,7 +52,8 @@ window.installerRiviera=function(c){
   let commande,retour='',pause='',dernier='',recalcul=0;
   const fil=()=>journee.fil(false),suivant=()=>journee.fil(true);
   const discret=()=>rep(lect()).proactif==='Seulement quand je demande'||c.nVoeux(lect()).calmeLe===date();
-  const propose=(kicker,titre,texte,bouton,action=fil)=>({kicker,titre,texte,bouton,action});
+  const propose=(kicker,titre,texte,bouton,action=fil,meta={})=>({kicker,titre,texte,bouton,action,...meta});
+  const accueil=window.installerAccueil(c,fil);
   function decision(a,m,r){
     if(discret())return propose('À votre rythme','Ma journée','Les suggestions sont en pause. Le programme reste accessible.','Voir ma journée');
     if(r)return r;
@@ -59,20 +61,20 @@ window.installerRiviera=function(c){
     const present=a?.conv.includes(lect()),heure=minutes(a.h),soiree=present&&!a.fait&&m<heure+30;
     if(soiree&&(a.choc||a.tard))return propose('Dîner à '+hm(a.h),'On ajuste le dîner ?',a.choc?'Un rendez-vous tombe pendant la préparation. Je peux proposer plus rapide.':'Le temps prévu est dépassé. On peut décaler le dîner ou changer le plat.','Ajuster le dîner',journee.imprevu);
     const evt=c.suite(16).find(e=>e.v&&iso(new Date(e.t))===date());
-    if(evt&&evt.t-Date.now()<=90*60e3)return propose('À '+hm(evt.h),evt.l,evt.s||'Dans '+Math.max(1,Math.round((evt.t-Date.now())/60000))+' minutes.','Voir ma journée');
+    if(evt&&evt.t-Date.now()<=90*60e3)return propose('À '+hm(evt.h),evt.l,evt.s||'Dans '+Math.max(1,Math.round((evt.t-Date.now())/60000))+' minutes.','Voir ma journée',fil,{horaire:evt.h});
     if(soiree&&a.r&&m>=Math.min(17*60,heure-a.t-30)){
-      const manque=a.manque?' · '+a.manque+' à vérifier':'';
-      return propose('Dîner à '+hm(a.h),a.r.titre,a.t+' min · Commencer à '+aHeure(Math.max(0,heure-a.t))+manque+'.','Voir la recette',()=>c.ouvrirFiche(a.r.id,'bilan',date()))
+      const manque=a.manque?' · '+a.manque+' ingrédient'+(a.manque>1?'s':'')+' à vérifier':'';
+      return propose('Dîner à '+hm(a.h),a.r.titre,a.t+' min · Commencer à '+aHeure(Math.max(0,heure-a.t))+manque+'.','Voir la recette',()=>c.ouvrirFiche(a.r.id,'bilan',date()),{horaire:a.h,rid:a.r.id})
     }
     const frais=a.urgent;
     if(frais&&soiree&&!a.r)return propose('À utiliser bientôt',frais.nom,'Ce produit est dans vos réserves. Je peux en tenir compte pour ce soir.','Voir mes réserves',()=>show('stock'));
-    if(evt)return propose('Aujourd’hui à '+hm(evt.h),evt.l,evt.s||'Retrouvez les horaires et les autres moments de la journée.','Voir ma journée');
+    if(evt)return propose('Aujourd’hui à '+hm(evt.h),evt.l,evt.s||'Retrouvez les horaires et les autres moments de la journée.','Voir ma journée',fil,{horaire:evt.h});
     if(a.todo.length){
       const t=a.todo[0],n=a.todo.length;
       return propose('À faire aujourd’hui',t.texte,n>1?(n-1)+' autre'+(n>2?'s':'')+' tâche'+(n>2?'s':'')+' à suivre.':'C’est la dernière tâche prévue pour aujourd’hui.','Voir mes tâches',()=>show('taches'))
     }
     const prochain=c.suite(12).find(e=>e.p==='menu'&&e.plat&&iso(new Date(e.t))===date());
-    if(prochain)return propose(prochain.l+' à '+hm(prochain.h),prochain.plat,prochain.rid&&c.plats[prochain.rid]?c.tempsTotal(c.plats[prochain.rid])+' min en tout. Retrouvez les portions et les étapes.':'Retrouvez le menu de la journée.',prochain.rid?'Voir la recette':'Voir le menu',()=>prochain.rid&&c.plats[prochain.rid]?c.ouvrirFiche(prochain.rid,'menu',prochain.sl==='soir'?date():null):c.voirMenu());
+    if(prochain)return propose(prochain.l+' à '+hm(prochain.h),prochain.plat,prochain.rid&&c.plats[prochain.rid]?c.tempsTotal(c.plats[prochain.rid])+' min en tout. Retrouvez les portions et les étapes.':'Retrouvez le menu de la journée.',prochain.rid?'Voir la recette':'Voir le menu',()=>prochain.rid&&c.plats[prochain.rid]?c.ouvrirFiche(prochain.rid,'menu',prochain.sl==='soir'?date():null):c.voirMenu(),{horaire:prochain.h,rid:prochain.rid});
     if(soiree&&!a.m)return propose('Ce soir à '+hm(a.h),'Que mange-t-on ce soir ?','Je peux proposer un plat rapide selon les goûts du foyer et les réserves.','Voir une idée',journee.idee);
     if(a.events.length)return propose('Aujourd’hui',a.events[0].titre,okH(a.events[0].fin)?'Jusqu’à '+hm(a.events[0].fin)+'.':okH(a.events[0].heure)?'À '+hm(a.events[0].heure)+'.':'L’horaire de ce rendez-vous reste à préciser.','Voir mon agenda',()=>show('agenda'));
     const avis=c.memoire.retour();
@@ -84,7 +86,8 @@ window.installerRiviera=function(c){
     const key=j+q,rel=a&&!discret()?org.accueil():null;
     const tard=(h>=20&&m>=Math.max(1230,minutes(a?.h||'19:30')+30)||h<4);
     const attente=a&&h>=20&&(a.events.some(e=>okH(e.heure))||a.todo.some(e=>okH(e.heure)&&minutes(e.heure)>=m));
-    const calme=!!a&&tard&&!c.minuteries.length&&retour!==key&&!attente&&!rel;
+    const reprise=a&&c.reprise;
+    const calme=!!a&&!reprise&&tard&&!c.minuteries.length&&retour!==key&&!attente&&!rel;
     const repos=calme&&pause===key;
     corps.classList.toggle('calm',calme);corps.classList.toggle('lune',calme);
     corps.classList.toggle('immobile',cfg.mouvement===false);
@@ -105,15 +108,15 @@ window.installerRiviera=function(c){
       petit('repos',d?'À demain':'Bonne nuit');petit('voirDemain',d?'Voir la journée de demain':'Voir la journée');
     }
     if(!moment.hidden){
-      const o=decision(a,m,rel);commande=o.action;
+      const o=accueil.afficher(a,rel,decision(a,m,rel),discret(),m,reprise,actualiser);commande=o.action;
       moment.dataset.etat=o.etat||'';
-      petit('quand',o.kicker);petit('quoi',o.titre);petit('detailsMoment',o.texte);
+      petit('quand',o.kicker);petit('quoi',o.titre);petit('detailsMoment',String(o.texte||'').replace(/(\d+) h(?: (\d\d))?\b/g,(_,h,n)=>h+' h'+(n?' '+n:'')));
       petit('bilanJour',o.bouton);$('quoi').classList.toggle('lent',o.titre.length>25);
       if(dernier!==o.titre&&o.etat==='accepte')c.mine('joie',2100);
       dernier=o.titre;
-    }
+    }else accueil.masquer();
     const meta=document.querySelector('meta[name="theme-color"]');
-    const teinte=c.panneau?'#fcfaf6':calme?'#05102b':h<6||h>=19?'#091b32':'#0d2a4d';
+    const teinte=c.panneau?'#fcfaf6':corps.matches('.accueil.urgence')?'#050506':corps.matches('.accueil.avecPlat')?'#040911':calme?'#05102b':h<6||h>=19?'#091b32':'#0d2a4d';
     if(meta&&meta.content!==teinte)meta.content=teinte;
     mesurer();
   }
@@ -127,18 +130,20 @@ window.installerRiviera=function(c){
       if(!orb.clientWidth||corps.matches('.qz,.scene,.cuisine,.montre,.revue'))return;
       const w=orb.clientWidth,h=orb.clientHeight,large=w<innerWidth*.85,carton=document.querySelector('.carton');
       const concentre=corps.matches('.idees,.ecrit,.occupe,.saisie,.enfant'),titre=$('bonjourJour');
+      const fusion=accueil.actif();
       const haut=Math.max(0,concentre?$('state').getBoundingClientRect().bottom+3:titre.getBoundingClientRect().bottom-21);
       const limite=large?h:h-(!carton.offsetHeight?moment.offsetHeight:carton.offsetHeight)+1;
       const largeur=Math.max(0,Math.min(w*(concentre?.82:.646),(limite-haut)/1.24));
       const x=w*(concentre?.5:.577),y=limite-1.25*largeur;
-      but={x,y,w:largeur};
+      but=fusion?accueil.cadrer(w,h):{x,y,w:largeur};
       for(const [nom,value] of Object.entries(but))orb.style.setProperty('--'+nom,value.toFixed(2)+'px');
     });
   }
   const obs=new ResizeObserver(mesurer);
-  [orb,moment,$('bienvenueJour'),$('bonjourJour'),$('state'),document.querySelector('.carton')].forEach(e=>obs.observe(e));
-  new MutationObserver(()=>{mesurer();audio()}).observe(corps,{attributes:true,attributeFilter:['class']});
+  [orb,moment,$('creneaux'),$('bienvenueJour'),$('bonjourJour'),$('state'),document.querySelector('.carton')].forEach(e=>obs.observe(e));
+  new MutationObserver(()=>{accueil.sync();mesurer();audio()}).observe(corps,{attributes:true,attributeFilter:['class']});
   function portrait({t,dt,W,HH,g,visage,still}){
+    if(corps.matches('.accueil:is(.urgence,.avecPlat,.panorama)')||menu.open||$('validerRelais').open)return;
     if(!W||!HH||!window.VISAGE?.pret||!buste.naturalWidth||!but.w||cfg.mouvement===false||still){
       if(orb.classList.contains('anime'))orb.classList.remove('anime');return;
     }
@@ -165,20 +170,25 @@ window.installerRiviera=function(c){
     m.closest('details')?.setAttribute('open','');m.scrollIntoView({block:'center'});
   });
   let debut;
-  moment.addEventListener('touchstart',e=>{debut=e.touches.length===1?e.touches[0].clientY:null},{passive:true});
-  moment.addEventListener('touchend',e=>{if(debut!=null&&moment.scrollHeight<=moment.clientHeight+1&&debut-e.changedTouches[0].clientY>52)fil();debut=null},{passive:true});
+  moment.addEventListener('touchstart',e=>{debut=e.touches.length===1?e.touches[0]:null},{passive:true});
+  moment.addEventListener('touchend',e=>{const p=e.changedTouches[0],txt=$('texteMoment');
+    if(debut&&p&&txt.scrollHeight<=txt.clientHeight+1&&debut.clientY-p.clientY>Math.max(52,Math.abs(p.clientX-debut.clientX)))fil();debut=null},{passive:true});
   const raccourcis={
-    rythme:()=>show('rythme'),
+    dossiers:()=>show('dossiers'),rythme:()=>show('rythme'),
     leger:journee.leger,retard:journee.imprevu,demain:suivant,memoire:()=>show('memoire'),regler:()=>show('set'),
     photo:()=>c.photo('photo'),ticket:()=>c.photo('ticket'),frigo:()=>c.photo('frigo'),ecrire:()=>c.kb(true),
     son(){cfg.muet=!cfg.muet;ls('cfg',cfg);if(cfg.muet)c.hush();audio();c.toast(cfg.muet?'Mode silencieux activé.':'Son réactivé.')}
   };
   for(const b of menu.querySelectorAll('.rv-actions button'))b.insertAdjacentHTML('afterbegin',icone(chemins[b.dataset.rv]));
-  $('davantage').onclick=()=>{
+  function ouvrirMenu(profil=false){
     if(!cote())return;
     menu.querySelector('[data-rv=son]').lastChild.textContent=cfg.muet?'Réactiver le son':'Mode silencieux';
+    menu.classList.toggle('perso',profil);
+    $('titreActions').textContent=profil?'Mon espace':'Avec Alfred';
     menu.showModal()
-  };
+  }
+  $('davantage').onclick=()=>ouvrirMenu();
+  $('profilAccueil').onclick=()=>ouvrirMenu(true);
   menu.addEventListener('click',e=>{
     const b=e.target.closest('button');
     if(b){menu.close();if(cote())raccourcis[b.dataset.rv]?.();return}
@@ -222,7 +232,7 @@ window.installerRiviera=function(c){
     if(!corps.matches('.scene,.qz,.calm')&&cfg.signature===true)signal('bonjour');audio()
   },true);
   document.addEventListener('visibilitychange',()=>{
-    audio();if(!document.hidden){actualiser();mesurer()}
+    audio();if(!document.hidden){accueil.revenir();actualiser();mesurer()}
   });
   function options(){
     const cle=(k,t,def)=>'<label class="ck"><input type="checkbox" data-ambiance="'+k+'" '+((cfg[k]??def)?'checked':'')+'>'+t+'</label>';

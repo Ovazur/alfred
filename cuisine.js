@@ -80,9 +80,9 @@ window.installerCuisine=function(c){
     $('ckOptions').hidden=!on;$('ckPlus').setAttribute('aria-expanded',String(on));
     $('ckStop').hidden=!actif();
   }
-  function ouvre(id){
+  function ouvre(id,reprise=false){
     if(vue.hidden)ancienFocus=document.activeElement;
-    recette=id;vue.hidden=false;etapeChrono=null;document.body.classList.add('cuisine');
+    recette=id;vue.hidden=false;etapeChrono=reprise&&actif()?c.st:null;document.body.classList.add('cuisine');
     for(const id of ['app','sheet','bar'])$(id).inert=true;
     $('ckX').focus({preventScroll:true});
   }
@@ -111,6 +111,7 @@ window.installerCuisine=function(c){
     for(const id of ['app','sheet','bar'])$(id).inert=!vue.hidden;
     document.body.classList.toggle('cuisine',!vue.hidden);
     veilleCuisine();
+    if(vue.hidden)c.actualiser?.();
   }).observe(vue,{attributeFilter:['hidden']});
   const stop=()=>{
     const t=actif();if(!t)return;

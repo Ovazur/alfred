@@ -109,7 +109,7 @@ window.installerJournee=function(c){
     return {active:adulte()&&meteoOk(q),prevision:m&&adulte()?{...m}:null,ville:ville(),enCours:!!requete};
   }
   function accueil(){
-    const b=$('bilanJour');b.hidden=!adulte()||c.minuteurs>0;
+    const b=$('bilanJour');b.hidden=!adulte()||(c.minuteurs>0&&!c.repriseCuisine?.());
     if(b.hidden)return;
     const key=[lect(),date(),maintenant(),ville(),meteoOk(lect())].join('/');
     if(prochainCalcul!==key){prochainCalcul=key;ciel()}
