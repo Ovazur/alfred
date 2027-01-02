@@ -97,6 +97,8 @@ window.installerReserves = function(ctx) {
           const convives=q==='famille'?Object.keys(QUI).filter(k=>!Array.isArray(m.convives)||m.convives.includes(k)):[q];
           const o={};
           for(const k of convives)total(o,portionsRepas(r,d,sl,k));
+          // La part de sauce déjà préparée a donné lieu à son propre retrait.
+          if(sl==='soir'&&ctx.base)Object.assign(o,ctx.base.ajuster(r,d,o));
           if(Object.keys(o).length)L.push({date:d,moment:sl,qui:q,rid:r.id,convives,o});
         }
       }
@@ -137,7 +139,7 @@ window.installerReserves = function(ctx) {
   function calcCourses(j=7,cr=write) {
     j=Math.min(14,Math.max(1,Math.floor(+j||7)));
     if(!Object.keys(ctx.ING).length)return {articles:0,total:0,erreur:'Catalogue en cours de chargement'};
-    const R=prevus(j),{manque,retraits,inconnus}=simuler(R),keep=new Set();
+    const R=prevus(j),{manque,retraits,inconnus}=simuler(ctx.base?ctx.base.pourCourses(R):R),keep=new Set();
     const manuels=new Set(all('courses').filter(c=>!c.auto).map(c=>ingredient(c.nom)));
     let prix=0,n=0;
     for(const [i,q] of Object.entries(manque)){
@@ -334,7 +336,11 @@ window.installerReserves = function(ctx) {
   /* Toujours prévisualiser le repas et les retraits. Confirmer deux fois ne déduit rien de plus. */
   function choix(r){
     const R=prevus(8,r.id);
-    if(R.length)return ctx.dateFiche?R.sort((a,b)=>Number(b.date===ctx.dateFiche)-Number(a.date===ctx.dateFiche)):R;
+    if(R.length){
+      const f=ctx.partIndividuelle;
+      const priorite=h=>h.date!==ctx.dateFiche?0:f?.id===r.id?h.qui===f.q&&h.moment===f.sl?2:1:h.moment==='soir'?2:1;
+      return ctx.dateFiche?R.sort((a,b)=>priorite(b)-priorite(a)):R;
+    }
     const d=jour(),q=r.k==='plat'?'famille':r.k.endsWith('enfant')?Object.keys(QUI)[2]:lect();
     if(all('preparations').some(p=>p.rid===r.id&&(p.date===d||iso(new Date(p.t))===d)))return [];
     return [{date:d,moment:'libre',qui:q,rid:r.id,convives:q==='famille'?Object.keys(QUI):[q],o:portion(r,q)}];
@@ -418,5 +424,6 @@ window.installerReserves = function(ctx) {
   }
   const groupe=f=>(...args)=>ensemble(()=>f(...args));
   return {dispo,alertes,manquants,prepare,calcCourses:groupe(calcCourses),acheter:groupe(acheter),bilan,confirmer,vue,budget,
-    ranger:groupe(ranger),clic,stocker,ticket,actualiser,quantite,ingredient};
+    ranger:groupe(ranger),clic,stocker,ticket,actualiser,quantite,ingredient,edition,plan,
+    lotsIngredient:i=>lots().filter(l=>l.i===i).map(({source,...l})=>l)};
 };

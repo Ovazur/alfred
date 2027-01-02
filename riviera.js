@@ -116,7 +116,8 @@ window.installerRiviera=function(c){
       dernier=o.titre;
     }else accueil.masquer();
     const meta=document.querySelector('meta[name="theme-color"]');
-    const teinte=c.panneau?'#fcfaf6':corps.matches('.accueil.urgence')?'#050506':corps.matches('.accueil.avecPlat')?'#040911':calme?'#05102b':h<6||h>=19?'#091b32':'#0d2a4d';
+    const teinte=c.panneau==='menu'&&corps.classList.contains('avecRepas')?(corps.classList.contains('repasNuit')?'#050506':'#ffffff'):
+      ['planning','recettes','fiche'].includes(c.panneau)?'#ffffff':c.panneau?'#fcfaf6':corps.matches('.accueil.urgence')?'#050506':corps.matches('.accueil.avecPlat')?'#040911':calme?'#05102b':h<6||h>=19?'#091b32':'#0d2a4d';
     if(meta&&meta.content!==teinte)meta.content=teinte;
     mesurer();
   }

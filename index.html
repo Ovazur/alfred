@@ -77,7 +77,7 @@ const remplir=()=>{const f=A.foyer()||{},k=A.cles();$('a1').value=f.a1||'';$('a2
 const garder=()=>{A.ecrire('cles',{eleven:$('ke').value.trim(),claude:$('kc').value.trim(),voix:$('vo').value.trim()});A.ecrire('foyer',{...A.foyer(),a1:$('a1').value.trim(),a2:$('a2').value.trim(),enfant:$('en').value.trim(),age:+$('ag').value||5,ville:$('vi').value.trim()});A.ecrire('plafond',Math.max(1,+$('pl').value||10));A.ecrire('modeleVoix',$('mv').value)};
 const dire=e=>({cle_claude:'Clé Claude refusée ou absente.',cle_voix:'Clé ElevenLabs refusée ou absente, ou permission manquante.',credit:'Le compte Claude n’a plus de crédit.',plafond:'Plafond mensuel atteint.',no_gesture:'Son bloqué : touchez encore le bouton.'}[e?.code]||'Échec')+' '+(e?.message||e);
 async function ouvrir(){
-  const f=A.foyer(),t=await fetch('alfred.html?v=accueil3').then(r=>{if(!r.ok)throw Error('alfred.html introuvable');return r.text()});
+  const f=A.foyer(),t=await fetch('alfred.html?v=table1').then(r=>{if(!r.ok)throw Error('alfred.html introuvable');return r.text()});
   const M={A1:f.a1,A2:f.a2,ENF:f.enfant,VILLE:f.ville||'la maison',AGE:f.age||5},S={a1:norm(f.a1),a2:norm(f.a2),enf:norm(f.enfant)},prop=s=>String(s).replace(/[<>&"'`\\$]/g,'');
   window.ALFRED_NOMS=x=>x.replace(/__(A1|A2|ENF|VILLE|AGE)__/g,(_,k)=>prop(M[k])).replace(/__(a1|a2|enf)__/g,(_,k)=>S[k]);
   const h=window.ALFRED_NOMS(t);document.open();document.write(h);document.close()}
