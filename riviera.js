@@ -11,6 +11,7 @@ window.installerRiviera=function(c){
   const cote=()=>cfg.nom===QUI[lect()]&&!estEnf();
   const icone=(d,v=24)=>'<svg viewBox="0 0 '+v+' '+v+'" aria-hidden="true"><path d="'+d+'"/></svg>';
   const chemins={
+    rythme:'M20 9a8.6 8.6 0 1 0 .1 5M21 5v5h-5',
     leger:'M12 20S2 14 2 8a5.4 5.4 0 0 1 10-2 5.4 5.4 0 0 1 10 2c0 6-10 12-10 12Z',
     retard:'M21 12a9 9 0 1 1-9-9 9 9 0 0 1 9 9Zm-9-6v6l4 2',
     photo:'M3 8h4l2-3h6l2 3h4v12H3ZM16 13a4 4 0 1 1-8 0 4 4 0 0 1 8 0',
@@ -167,6 +168,7 @@ window.installerRiviera=function(c){
   moment.addEventListener('touchstart',e=>{debut=e.touches.length===1?e.touches[0].clientY:null},{passive:true});
   moment.addEventListener('touchend',e=>{if(debut!=null&&moment.scrollHeight<=moment.clientHeight+1&&debut-e.changedTouches[0].clientY>52)fil();debut=null},{passive:true});
   const raccourcis={
+    rythme:()=>show('rythme'),
     leger:journee.leger,retard:journee.imprevu,demain:suivant,memoire:()=>show('memoire'),regler:()=>show('set'),
     photo:()=>c.photo('photo'),ticket:()=>c.photo('ticket'),frigo:()=>c.photo('frigo'),ecrire:()=>c.kb(true),
     son(){cfg.muet=!cfg.muet;ls('cfg',cfg);if(cfg.muet)c.hush();audio();c.toast(cfg.muet?'Mode silencieux activé.':'Son réactivé.')}

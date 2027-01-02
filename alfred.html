@@ -239,6 +239,7 @@ body.scene{--fond:#f7efde;--creux:#ede2cc}
 <link rel="stylesheet" href="riviera.css?v=baie1">
 <link rel="stylesheet" href="journee.css?v=baie1">
 <link rel="stylesheet" href="cuisine.css?v=baie1">
+<style>#monRythme::backdrop{background:#fff}body:has(#monRythme[open]) #orb{visibility:hidden}</style>
 </head>
 <body class="riviera">
 <div id="land" aria-hidden="true"><i class="dawn"></i><i class="day"></i><i class="night"></i><i class="shade"></i><div id="brume"></div><div id="reflets"></div><div id="pluie"></div></div>
@@ -275,6 +276,7 @@ body.scene{--fond:#f7efde;--creux:#ede2cc}
  <header><h2 id="titreActions">Avec Alfred</h2><button class="rond" aria-label="Fermer" data-rv="fermer">×</button></header>
  <div class="rv-actions">
   <button data-rv="leger">J’ai besoin de souffler</button><button data-rv="retard">Un imprévu</button>
+  <button data-rv="rythme" style="grid-column:1/-1;min-height:50px;flex-direction:row;align-items:center">Mon rythme</button>
   <button data-rv="photo">Montrer une photo</button><button data-rv="frigo">Mon réfrigérateur</button>
   <button data-rv="ticket">Lire un ticket</button><button data-rv="ecrire">Écrire à Alfred</button>
   <button data-rv="demain">Voir demain</button><button data-rv="memoire">Ce qu’Alfred retient</button>
@@ -298,13 +300,19 @@ body.scene{--fond:#f7efde;--creux:#ede2cc}
 <script src="memoire.js?v=baie1"></script>
 <script src="organisation.js?v=baie1"></script>
 <script src="reserves.js?v=baie1"></script>
-<script src="riviera.js?v=baie1"></script>
+<script src="riviera.js?v=rythme1"></script>
 <script src="journee.js?v=baie1"></script>
 <script src="cuisine.js?v=baie1"></script>
+<script src="rythme-local.js?v=rythme1"></script>
+<script src="rythme-echos.js?v=rythme1"></script>
+<script src="rythme-diner.js?v=rythme1"></script>
+<script src="rythme-sante.js?v=rythme1"></script>
+<script src="rythme.js?v=rythme1"></script>
 
 <script>
 {
 const $=i=>document.getElementById(i);
+let rythme=null,espacePrive=false;
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const p2=n=>String(n).padStart(2,'0');
 const iso=d=>d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate());
@@ -357,7 +365,7 @@ let CAT=[],ING={},byId={},pick=null,back='recettes',fid=null,who=null,filtre='pl
 const euro=n=>(+n).toLocaleString('fr-FR',{style:'currency',currency:'EUR'});
 const profilId=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'')||'x';
 const moi=()=>who||Object.keys(QUI).find(k=>profilId(cfg.nom)===k)||'__a1__';
-fetch('catalogue.json?v=photos1').then(r=>r.text()).then(t=>JSON.parse(window.ALFRED_NOMS(t))).then(d=>{CAT=d.rec;ING=d.ing;byId=Object.fromEntries(CAT.map(r=>[r.id,r]));menage();paint()}).catch(()=>toast('Le catalogue de recettes ne s’est pas chargé.'));
+fetch('catalogue.json?v=photos1').then(r=>r.text()).then(t=>JSON.parse(window.ALFRED_NOMS(t))).then(d=>{CAT=d.rec;ING=d.ing;byId=Object.fromEntries(CAT.map(r=>[r.id,r]));window.ajouterDinersAlfred?.(byId,ING);menage();paint()}).catch(()=>toast('Le catalogue de recettes ne s’est pas chargé.'));
 /* saisons : une recette sans mois vaut toute l'année */
 const moisDe=d=>+(d?d.slice(5,7):new Date().getMonth()+1),saison=(r,d)=>!r.mois||r.mois.includes(moisDe(d)),virus=d=>[12,1,2,3].includes(moisDe(d));
 const MOISN=['janvier','février','mars','avril','mai','juin','juillet','août','septembre','octobre','novembre','décembre'];
@@ -550,6 +558,7 @@ async function navigateur(text,no,male){
   }
 }
 async function speak(text,lectureSeule=false){
+  if(espacePrive)return;
   const no=++speakNo;text=String(text||'').trim();if(text)dernier=text;
   humeur=sens(text||'');if(humeur==='clin')mine('clin',900);
   document.body.classList.toggle('silence',cfg.muet);if(!lectureSeule)presente(text);
@@ -631,7 +640,7 @@ $('orb').onclick=()=>{wake();
 /* Le micro reste ouvert tant que la page est visible. Seul « Alfred » ouvre la conversation (ou le gros bouton) ; « stop » ou « merci » la ferme, ou deux minutes de silence. */
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition,NOM=/(^|[^a-zà-ÿ])alfr[eèé]d(?![a-zà-ÿ])[\s,.!?:]*/i;
 let vr=null,vOn=false,conv=0,cvT,vTxt='',vBase=0,vT,vR,vNe=0,vRate=0,verrou=null;
-const veillant=()=>cfg.veille&&srOK&&!!SR;
+const veillant=()=>!espacePrive&&cfg.veille&&srOK&&!!SR;
 const libreParole=()=>!!qz||!!sc?.entend||!!conv;
 const FIN=/^(?:(?:non|oui|ok|bon|bien|super|parfait|tres bien|d accord|c est bon|c est parfait|c est tout|ca ira|alfred) )*(?:stop|merci|silence|chut|tais toi|taisez vous|c est tout|arrete|arretez)(?: (?:beaucoup|bien|infiniment|mille fois|a toi|a vous|alfred|stop|merci|c est tout|c est bon|ca ira|d ecouter))*$/;
 const sansNom=t=>PF.n(t).replace(/\balfr[a-z]*\b/g,' ').replace(/\s+/g,' ').trim(),estFin=t=>FIN.test(sansNom(t));
@@ -1096,7 +1105,7 @@ const accueilVoix=()=>setTimeout(()=>{if(!qz&&!sc&&!panel&&mode==='idle')salut=1
 /* passages d'un chapitre à l'autre */
 function passage(s){const q=qz.q;if(typeDe(q)!=='adulte')return '';return{'Votre rythme':'Merci, '+nomme(q)+'. Parlons de vos journées. ','À table':'Passons à table, '+nomme(q,1)+'. ','Ce qui vous pèse':'Voyons à présent ce dont je puis vous décharger. ','Vous, en dehors du reste':'Parlons un peu de vous, '+nomme(q,2)+'. ','Mon service':'Nous y sommes presque, '+nomme(q)+'. '}[s]||''}
 
-function devenir(nom){cfg.nom=nom;ls('cfg',cfg);parle=0;salue=true;oublierFil();memoire.recharger();appliquer(lect());ambiance();paint();accueil();indices();hush();
+function devenir(nom){rythme?.close();cfg.nom=nom;ls('cfg',cfg);parle=0;salue=true;oublierFil();memoire.recharger();appliquer(lect());ambiance();paint();accueil();indices();hush();
   if(!estEnf()&&!vu(lect()))return scene(lect());
   if(!pret(lect()))return entretien(lect(),estEnf()?'Avant de jouer, j’ai besoin d’un parent pour quelques questions. ':'Je suis à vous, '+nomme(lect())+'. ');
   speak(estEnf()?'Bonjour '+(rep(lect()).surnom||nom)+' ! On fait quoi aujourd’hui ?':$('hello').textContent.replace(/[.]$/,'')+(civ(lect())&&famille()?' '+famille():'')+'. '+$('say').textContent)}
@@ -1283,10 +1292,17 @@ function onglets(){document.body.dataset.panneau=panel||'';const a=panel?ONG[pan
   document.body.classList.toggle('fiche-ouverte',panel==='fiche');const s=SOUS[panel];$('close').innerHTML=s?"<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M14.500 5l-7 7 7 7\"/></svg>":"<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M6.500 6.500l11 11M17.500 6.500l-11 11\"/></svg>";$('close').setAttribute('aria-label',s?'Retour':'Fermer')}
 $('seg').onclick=e=>{const k=e.target.closest('[data-s]')?.dataset.s;if(k)show(k)};
 document.querySelectorAll('[data-o]').forEach(b=>b.onclick=()=>{note([660],.03,.09);const o=b.dataset.o;if(o==='jour'){if(panel||estEnf()||!cfg.nom)hide();else if(document.body.matches('.saisie,.ecrit,.montre,.revue,.idees,.occupe'))riviera.fermer();else journee.fil()}else{if(o==='menu')who=null;show(o)}});
-function show(p){if(!T[p])return;if(panel==='bilan'&&p!=='bilan')journee.stop();if(p!=='recettes'&&p!=='fiche'&&p!=='avis')pick=null;menu(false);panel=p;$('sheet').hidden=false;document.body.classList.add('open');$('ttl').textContent=T[p];$('add').hidden=!ADD[p];$('addIn').placeholder=ADD[p]||'';if(document.activeElement?.closest?.('#body'))document.activeElement.blur();$('body').scrollTop=0;onglets();paint(true)}
+function show(p){
+  if(p==='rythme'){
+    if(cfg.nom===QUI[lect()]&&ADU.includes(lect())){
+      if(rythme)rythme.open();else toast('Mon rythme est indisponible. Rouvrez Alfred avec une connexion.');
+    }
+    return;
+  }
+  if(!T[p])return;if(panel==='bilan'&&p!=='bilan')journee.stop();if(p!=='recettes'&&p!=='fiche'&&p!=='avis')pick=null;menu(false);panel=p;$('sheet').hidden=false;document.body.classList.add('open');$('ttl').textContent=T[p];$('add').hidden=!ADD[p];$('addIn').placeholder=ADD[p]||'';if(document.activeElement?.closest?.('#body'))document.activeElement.blur();$('body').scrollTop=0;onglets();paint(true)}
 function hide(){if(panel==='bilan')journee.stop();panel=null;$('sheet').hidden=true;document.body.classList.remove('open');onglets();paint()}
 $('close').onclick=()=>SOUS[panel]?show(SOUS[panel]()):hide();$('setBtn').onclick=()=>show('set');
-addEventListener('keydown',e=>{if(e.key==='Escape'){if(!$('cook').hidden)cuisine.retour();else hide()}});
+addEventListener('keydown',e=>{if(e.key==='Escape'&&!espacePrive){if(!$('cook').hidden)cuisine.retour();else hide()}});
 const sansFait=c=>all(c).filter(x=>!x.fait);
 const dater=d=>new Date(d+'T12:00').toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'});
 const x=(c,id)=>`<button class="x" data-del="${c}" data-id="${esc(id)}">Retirer</button>`;
@@ -1294,7 +1310,7 @@ const plie={};$('body').addEventListener('toggle',e=>{if(e.target.id)plie[e.targ
 const ICO={n:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3.500h9l4 4V20.500H6zM9.500 11h6M9.500 15h6"/></svg>',h:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7.500-4.500-7.500-10A4.200 4.200 0 0 1 12 7.500 4.200 4.200 0 0 1 19.500 10C19.500 15.500 12 20 12 20z"/></svg>',g:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2.200"/><circle cx="9" cy="17" r="2.200"/></svg>'};
 const V={
  maison:()=>{const n=S.notes.size,m=memoire.nombre(),p=[...Object.keys(QUI),'foyer'].filter(q=>pret(q)).length;const li=(k,ic,t,sous)=>`<button data-va="${k}">${ic}<span>${t}<small>${sous}</small></span></button>`;
-  return '<div class="groupe">'+(estEnf()||!cfg.nom?'':li('dossiers',ICO.n,'Mes démarches',org.sousTitre()))+li('notes',ICO.n,'Notes et messages',n?n+(n>1?' notes':' note'):'Mails, listes, comptes rendus')+li('memoire',ICO.h,'Ce qu’Alfred retient',m?m+(m>1?' souvenirs':' souvenir'):'Goûts et habitudes')+li('set',ICO.g,'Profils et réglages',p+' profil'+(p>1?'s':'')+' sur 4, voix, écoute')+'</div><h3>À demander à Alfred</h3><div class="groupe">'+H.slice(0,8).map((h,i)=>`<button data-idee="${i}"><span>${esc(h[0])}</span></button>`).join('')+'</div>'},
+  return '<div class="groupe">'+(estEnf()||!cfg.nom?'':li('rythme',ICO.h,'Mon rythme','Espace privé sur cet appareil')+li('dossiers',ICO.n,'Mes démarches',org.sousTitre()))+li('notes',ICO.n,'Notes et messages',n?n+(n>1?' notes':' note'):'Mails, listes, comptes rendus')+li('memoire',ICO.h,'Ce qu’Alfred retient',m?m+(m>1?' souvenirs':' souvenir'):'Goûts et habitudes')+li('set',ICO.g,'Profils et réglages',p+' profil'+(p>1?'s':'')+' sur 4, voix, écoute')+'</div><h3>À demander à Alfred</h3><div class="groupe">'+H.slice(0,8).map((h,i)=>`<button data-idee="${i}"><span>${esc(h[0])}</span></button>`).join('')+'</div>'},
  agenda:()=>{let out='';const vus=new Set();
   const li=(e,d)=>`<li><button class="t" data-ev="${esc(e.id)}">${esc(e.titre)}${org.indication(e)}<small>${esc([d,e.fin&&okH(e.fin)?e.heure+' – '+e.fin:e.heure,e.lieu,e.qui,REP[okRep(e.repete)]].filter(Boolean).join(', '))}</small></button>${x('agenda',e.id)}</li>`;
   for(let i=0;i<30;i++){const d=iso(plus(i)),L=jour(d);L.forEach(e=>vus.add(e.id));if(L.length)out+=`<h3>${i?esc(dater(d)):'Aujourd’hui'}</h3><ul>`+L.map(e=>li(e)).join('')+'</ul>'}
@@ -1671,6 +1687,12 @@ const riviera=window.installerRiviera({...fonctionsFoyer,journee,tu,suite,estEnf
   photo(type){ouvrirAppareil(type)}
 });
 window.ouvrirMoment=riviera.action;
+Object.assign(fonctionsFoyer,{
+  silencePrive(){espacePrive=true;veilleStop();riviera.fermer();veilleStop();hush()},
+  finPrive(){espacePrive=false;if(!document.hidden)veilleBientot()},
+  ralentir(){journee.leger()}
+});
+try{rythme=window.installerRythme?.(fonctionsFoyer)}catch{console.warn('Mon rythme indisponible.')}
 Object.assign(T,{avis:'Retour sur le repas',dossiers:'Mes démarches',bilan:'Ma journée',adapter:'Ajuster la journée'});
 Object.assign(V,{avis:memoire.vueAvis,dossiers:org.dossiers,bilan:journee.bilan,adapter:journee.adapter});
 Object.assign(ONG,{avis:'menu',dossiers:'maison',bilan:'jour',adapter:'jour'});

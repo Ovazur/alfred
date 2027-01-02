@@ -1,0 +1,55 @@
+/* Les tracés sont décoratifs. Seuls les points et les relevés forment le journal. */
+.echo-cover {text-align:center}
+.echo-cover .eyebrow {margin-top:37px}
+.echo-cover h1 {margin:9px 0 0;font-size:clamp(35px,11.45vw,45px);line-height:1.04}
+.echo-cover .thread {display:block;position:relative;overflow:hidden;height:clamp(175px,55vw,215px);margin:14px 0 2px;background:radial-gradient(ellipse at 60% 51%,#33123470,transparent 71%),radial-gradient(ellipse at 27% 68%,#18359548,transparent 46%)}
+.echo-cover .thread img {position:absolute;width:100%;height:100%;inset:0;object-fit:cover}
+.echo-cover .display {font-size:clamp(30px,9.7vw,38px);margin-top:21px}
+.echo-cover p {margin:12px auto;width:min(326px,88%)}
+.echo-cover .stack {margin-top:31px}
+.echo-dots {display:flex;justify-content:center;gap:14px;margin:17px auto 0}
+.echo-dots span {display:flex;gap:6px}
+.echo-dots i {width:10px;height:10px;border:1px solid #888891;border-radius:50%}
+.echo-dots i.e1 {background:#edb4f1;border:none}
+.echo-dots i.e2 {background:#71717a;border:none}
+.echo-pick {margin:0;font:inherit;line-height:inherit;letter-spacing:inherit;display:inline-flex;position:relative;align-items:center;justify-content:center;gap:6px;max-width:100%;min-height:44px;color:inherit;cursor:pointer}
+.echo-pick::after {content:"";width:.17em;height:.17em;border-right:.066em solid currentColor;border-bottom:.066em solid currentColor;transform:rotate(45deg);margin:0 .04em .08em .06em;opacity:.72}
+.echo-pick:focus-within {outline:2px solid var(--blue);outline-offset:3px;border-radius:6px}
+.echo-pick select {cursor:pointer;position:absolute;inset:0;appearance:none;width:100%;height:100%;margin:0;opacity:0;font:17px var(--body)}
+.echo-meta {display:flex;gap:8px;align-items:center;min-height:44px;font-size:15px;color:var(--sub);margin:16px 0 6px}
+.echo-meta .echo-pick {font-weight:600;color:var(--ink)}
+.echo-meta .echo-pick::after {width:.35em;height:.35em;border-width:0 1.7px 1.7px 0;margin-top:-3px}
+.echo-grid {display:grid;grid-template-columns: minmax(65px,1.4fr) repeat(4,minmax(0,1fr));align-items:center;justify-items:center;row-gap:7px;letter-spacing:-.02em;color:var(--sub);font-size:14px;margin:18px 0 19px;touch-action:pan-y;user-select:none;-webkit-user-select:none}
+.echo-grid span:nth-child(5n+1) {justify-self:start}
+.echo-grid span:nth-child(5) {color:#fc8cb1}
+.echo-grid button {display:grid;place-content:center;place-items:center;max-width:100%;width:100%;height:45px;padding:0;background:none;color:var(--sub);touch-action:pan-y}
+.echo-grid button b {display:grid;place-items:center;border:1px solid #55555b;border-radius:50%;width:clamp(34px,10.6vw,41px);aspect-ratio:1;font-size:15px;font-weight:500;line-height:1;font-variant-numeric:tabular-nums}
+.echo-grid button.e1 b {background:linear-gradient(130deg,#d9bcff,#f3b2da);color:#281539;border:none}
+.echo-grid button.e2 b {background:#404048;color:#f5f5f7;border:none}
+.echo-grid button.e3 b {background:#712144;color:white;border:none}
+.echo-grid button[aria-pressed=true] b {outline:2px solid white;outline-offset:2px}
+.echo-key {display:flex;align-items:center;gap:6px 15px;flex-wrap:wrap;font-size:14px;letter-spacing:-.016em;color:var(--ink);margin:0 0 21px}
+.echo-key i {display:inline-block;width:11px;height:11px;border-radius:50%;margin:0 5px -1px 0;background:#777780}
+.echo-key i.e1 {background:#edb4f1}
+.echo-key i.e3 {background:#a1426a}
+.echo-selection {min-height:46px;color:var(--ink);font-size:15px;line-height:1.35;margin:16px 0 9px;overflow-wrap:anywhere}
+.echo-selection b {display:block}
+.echo-selection span {color:var(--sub)}
+.echo-note {white-space:pre-wrap;overflow-wrap:anywhere}
+.echo-detail .stack,.echo-days .stack,.echo-download .stack {margin-top:18px}
+.echo-days h1 {font-size:clamp(34px,10.6vw,42px)}
+.echo-links {padding:0 25px;margin-top:22px}
+.echo-links button {width:100%}
+.echo-download label {margin:0;display:flex;justify-content:space-between;align-items:center;min-height:56px;gap:12px;border-bottom:1px solid var(--line);font-size:16px}
+.echo-download input[type=checkbox] {width:22px;height:22px;accent-color:var(--blue)}
+.echo-download select {width:auto;font:inherit;background:var(--soft);border:none;color:var(--ink);height:44px;padding:0 14px;border-radius:12px}
+@media (prefers-reduced-motion:no-preference) {
+ .echo-cover .thread img {animation:echo-arrive .55s ease-out,echo-onde 10s ease-in-out .55s infinite alternate}
+ .echo-grid button b {transition:outline-offset .12s}
+ .echo-dots i {animation:echo-arrive .55s ease-out both}
+ @keyframes echo-arrive {from{opacity:.3}to{opacity:1}}
+ @keyframes echo-onde {from{transform:translateX(-1.6%) scale(1.035)}to{transform:translateX(1.6%) scale(1.035)}}
+}
+.echo-choice {display:flex;justify-content:center;align-items:center;margin:14px auto;gap:3px}
+.echo-choice button {border-radius:24px;padding:0 13px;color:var(--ink);background:var(--soft);font-size:14px}
+.echo-choice button[aria-pressed=true] {background:var(--ink);color:var(--paper)}
